@@ -32,8 +32,16 @@ reference:
       - check_folder
       - folder_findings
       - folder_report
+      - rules
       - checkit_messages
   - title: "Define the rules"
     contents:
       - rule
       - compose_rules
+  - title: "Freeze files"
+    contents:
+      - freeze
+  - title: "Test the rules"
+    contents:
+      - expect_rule_red
+      - expect_rules_covered

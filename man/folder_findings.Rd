@@ -121,6 +121,7 @@ Other runner:
 \code{\link[=checkit_messages]{checkit_messages()}},
 \code{\link[=compose_rules]{compose_rules()}},
 \code{\link[=folder_report]{folder_report()}},
-\code{\link[=rule]{rule()}}
+\code{\link[=rule]{rule()}},
+\code{\link[=rules]{rules()}}
 }
 \concept{runner}
