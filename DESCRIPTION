@@ -1,0 +1,26 @@
+Package: checkit
+Title: Rule Runner and General Rules for Projects
+Version: 2026.12.3
+Authors@R:
+    c(
+      person(
+        given = c("Richard", "Aubrey"),
+        family = "White",
+        email = "hello@rwhite.no",
+        role = c("aut", "cre", "cph"),
+        comment = c(ORCID = "0000-0002-6747-1726")
+      )
+    )
+Description: Runs a set of rules against the files of a project folder and
+    reports each finding with its fix. A project names a dated rule set in
+    its configuration file, and a rule set never changes after release.
+    Other packages add their own rules to the general rules of this
+    package.
+License: MIT + file LICENSE
+URL: https://www.rwhite.no/checkit/, https://github.com/raubreywhite/checkit
+BugReports: https://github.com/raubreywhite/checkit/issues
+Encoding: UTF-8
+Config/Needs/website: raubreywhite/rwtemplate
+Depends: R (>= 4.1.0)
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1

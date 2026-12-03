@@ -1,0 +1,11 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^.*\.Rcheck$
+^pkgdown$
+^docs$
+^doc$
+^Meta$
+^\.github$
+^_pkgdown\.yml$
+^Rplots\.pdf$
+^CLAUDE\.md$

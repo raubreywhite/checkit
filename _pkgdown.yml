@@ -1,0 +1,27 @@
+url: https://www.rwhite.no/checkit/
+
+template:
+  package: rwtemplate
+  params:
+    hero:
+      overline: "R package: project checks"
+      title: "One rule runner for every project."
+      lede: >
+        checkit runs rules against the files of a project folder. Each
+        finding names the rule, the file and the fix.
+      cta:
+        primary:
+          text: "Reference"
+          href: "reference/index.html"
+        secondary:
+          text: "Source on GitHub"
+          href: "https://github.com/raubreywhite/checkit"
+
+authors:
+  footer:
+    roles: [cre, aut]
+    text: "Crafted by"
+  sidebar:
+    roles: [cre, aut, cph]
+  Richard Aubrey White:
+    href: "https://www.rwhite.no"
