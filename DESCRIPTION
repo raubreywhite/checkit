@@ -22,5 +22,12 @@ BugReports: https://github.com/raubreywhite/checkit/issues
 Encoding: UTF-8
 Config/Needs/website: raubreywhite/rwtemplate
 Depends: R (>= 4.1.0)
+Imports:
+    utils,
+    yaml
+Suggests:
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.1

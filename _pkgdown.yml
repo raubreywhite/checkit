@@ -25,3 +25,15 @@ authors:
     roles: [cre, aut, cph]
   Richard Aubrey White:
     href: "https://www.rwhite.no"
+
+reference:
+  - title: "Run the rules"
+    contents:
+      - check_folder
+      - folder_findings
+      - folder_report
+      - checkit_messages
+  - title: "Define the rules"
+    contents:
+      - rule
+      - compose_rules
