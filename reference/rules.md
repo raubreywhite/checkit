@@ -36,8 +36,9 @@ rules(
   [`rule()`](https://www.rwhite.no/checkit/reference/rule.md) entries,
   such as
   [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md)
-  gives. The default `general_rules()` is not in this version of
-  checkit, so pass a registry.
+  gives. The default
+  [`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md)
+  is not in this version of checkit, so pass a registry.
 
 - sets:
 
@@ -100,6 +101,7 @@ Other runner:
 [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md),
 [`folder_findings()`](https://www.rwhite.no/checkit/reference/folder_findings.md),
 [`folder_report()`](https://www.rwhite.no/checkit/reference/folder_report.md),
+[`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md),
 [`rule()`](https://www.rwhite.no/checkit/reference/rule.md)
 
 ## Examples

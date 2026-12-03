@@ -19,6 +19,8 @@
   rule
 - [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md)
   : Compose registries of rules
+- [`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md)
+  : The general rules of checkit
 
 ## Freeze files
 

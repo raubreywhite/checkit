@@ -23,3 +23,8 @@
   and
   [`expect_rules_covered()`](https://www.rwhite.no/checkit/reference/expect_rules_covered.md)
   test that each rule of a registry has a red and a green test.
+- [`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md)
+  gives 7 rules that read code: `loc_per_file`, `cyclomatic_complexity`,
+  `comment_share`, `no_environment_variables`, `no_local_assign`,
+  `no_escape_hatches` and `no_absolute_paths`. Its argument `texts`
+  replaces the texts of a rule.

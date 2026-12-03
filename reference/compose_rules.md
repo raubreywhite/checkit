@@ -38,6 +38,7 @@ Other runner:
 [`checkit_messages()`](https://www.rwhite.no/checkit/reference/checkit_messages.md),
 [`folder_findings()`](https://www.rwhite.no/checkit/reference/folder_findings.md),
 [`folder_report()`](https://www.rwhite.no/checkit/reference/folder_report.md),
+[`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md),
 [`rule()`](https://www.rwhite.no/checkit/reference/rule.md),
 [`rules()`](https://www.rwhite.no/checkit/reference/rules.md)
 
