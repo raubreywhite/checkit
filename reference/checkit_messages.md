@@ -31,6 +31,7 @@ A named list of five strings:
 Other runner:
 [`check_folder()`](https://www.rwhite.no/checkit/reference/check_folder.md),
 [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md),
+[`default_scope()`](https://www.rwhite.no/checkit/reference/default_scope.md),
 [`folder_findings()`](https://www.rwhite.no/checkit/reference/folder_findings.md),
 [`folder_report()`](https://www.rwhite.no/checkit/reference/folder_report.md),
 [`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md),

@@ -21,6 +21,8 @@
   : Compose registries of rules
 - [`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md)
   : The general rules of checkit
+- [`default_scope()`](https://www.rwhite.no/checkit/reference/default_scope.md)
+  : The default scope of the general rules
 
 ## Freeze files
 

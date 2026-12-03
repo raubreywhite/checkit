@@ -76,13 +76,16 @@ that calls it fails.</p>
 
 
 <dt id="arg-config">config<a class="anchor" aria-label="anchor" href="#arg-config"></a></dt>
-<dd><p>The name of the config file in <code>path</code>.</p></dd>
+<dd><p>The name of the config file in <code>path</code>.
+A rule set MAY hold the key <code>packages</code>, a map from the name of a package
+to its minimum version. It is not a rule. The runner gives it to each rule
+function that has the argument <code>packages</code>, such as the function of
+<code>rule_set_pinned</code>.</p></dd>
 
 
 <dt id="arg-rules">rules<a class="anchor" aria-label="anchor" href="#arg-rules"></a></dt>
 <dd><p>The registry: a named list of <code><a href="rule.html">rule()</a></code> entries, such as
-<code><a href="compose_rules.html">compose_rules()</a></code> gives. The default <code><a href="general_rules.html">general_rules()</a></code> is not in this
-version of checkit, so pass a registry.</p></dd>
+<code><a href="compose_rules.html">compose_rules()</a></code> gives. The default is <code><a href="general_rules.html">general_rules()</a></code>.</p></dd>
 
 
 <dt id="arg-sets">sets<a class="anchor" aria-label="anchor" href="#arg-sets"></a></dt>
@@ -94,8 +97,7 @@ version of checkit, so pass a registry.</p></dd>
 <dd><p>A function <code>scope(path, ignore)</code> that returns the named list
 <code>files</code> that each rule function gets. <code>ignore</code> holds the folders of the
 key <code>ignore</code> for a rule that is not locked, and is empty for a locked
-rule. The default <code>default_scope</code> is not in this version of checkit, so
-pass a function.</p></dd>
+rule. The default is <code><a href="default_scope.html">default_scope()</a></code>.</p></dd>
 
 
 <dt id="arg-messages">messages<a class="anchor" aria-label="anchor" href="#arg-messages"></a></dt>
@@ -131,6 +133,7 @@ message.</p></dd>
     <div class="dont-index"><p>Other runner:
 <code><a href="checkit_messages.html">checkit_messages()</a></code>,
 <code><a href="compose_rules.html">compose_rules()</a></code>,
+<code><a href="default_scope.html">default_scope()</a></code>,
 <code><a href="folder_findings.html">folder_findings()</a></code>,
 <code><a href="folder_report.html">folder_report()</a></code>,
 <code><a href="general_rules.html">general_rules()</a></code>,

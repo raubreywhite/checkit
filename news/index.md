@@ -28,3 +28,20 @@
   `comment_share`, `no_environment_variables`, `no_local_assign`,
   `no_escape_hatches` and `no_absolute_paths`. Its argument `texts`
   replaces the texts of a rule.
+- [`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md)
+  gives 5 more rules, 12 in all: `rule_set_pinned`, `lower_case_names`,
+  `frozen_versions_unchanged`, `changelog_with_code` and
+  `gitexclude_not_tracked`. Its argument `texts` also replaces
+  `locked_reason`.
+- The rule set `checkit_2026_12_03` holds the 12 rules and needs checkit
+  2026.12.3 or newer. It is the first set that `checkit.yml` can extend.
+- [`default_scope()`](https://www.rwhite.no/checkit/reference/default_scope.md)
+  gives the files that the general rules read, and is the default
+  `scope` of
+  [`folder_findings()`](https://www.rwhite.no/checkit/reference/folder_findings.md).
+  It exempts the standard files of an R package, such as `NEWS.md` and
+  `NAMESPACE`, from `lower_case_names`, and a manifest never covers
+  files under `.git`. The defaults `rules = general_rules()` and `sets`
+  (the rule sets of checkit) now work.
+- A rule set MAY hold the key `packages`. The runner gives it to each
+  rule function with the argument `packages`.

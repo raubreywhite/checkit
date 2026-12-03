@@ -28,7 +28,10 @@ rules(
 
 - config:
 
-  The name of the config file in `path`.
+  The name of the config file in `path`. A rule set MAY hold the key
+  `packages`, a map from the name of a package to its minimum version.
+  It is not a rule. The runner gives it to each rule function that has
+  the argument `packages`, such as the function of `rule_set_pinned`.
 
 - rules:
 
@@ -36,9 +39,8 @@ rules(
   [`rule()`](https://www.rwhite.no/checkit/reference/rule.md) entries,
   such as
   [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md)
-  gives. The default
-  [`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md)
-  is not in this version of checkit, so pass a registry.
+  gives. The default is
+  [`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md).
 
 - sets:
 
@@ -99,6 +101,7 @@ Other runner:
 [`check_folder()`](https://www.rwhite.no/checkit/reference/check_folder.md),
 [`checkit_messages()`](https://www.rwhite.no/checkit/reference/checkit_messages.md),
 [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md),
+[`default_scope()`](https://www.rwhite.no/checkit/reference/default_scope.md),
 [`folder_findings()`](https://www.rwhite.no/checkit/reference/folder_findings.md),
 [`folder_report()`](https://www.rwhite.no/checkit/reference/folder_report.md),
 [`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md),

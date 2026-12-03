@@ -29,7 +29,10 @@ check_folder(
 
 - config:
 
-  The name of the config file in `path`.
+  The name of the config file in `path`. A rule set MAY hold the key
+  `packages`, a map from the name of a package to its minimum version.
+  It is not a rule. The runner gives it to each rule function that has
+  the argument `packages`, such as the function of `rule_set_pinned`.
 
 - rules:
 
@@ -37,9 +40,8 @@ check_folder(
   [`rule()`](https://www.rwhite.no/checkit/reference/rule.md) entries,
   such as
   [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md)
-  gives. The default
-  [`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md)
-  is not in this version of checkit, so pass a registry.
+  gives. The default is
+  [`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md).
 
 - sets:
 
@@ -51,8 +53,8 @@ check_folder(
   A function `scope(path, ignore)` that returns the named list `files`
   that each rule function gets. `ignore` holds the folders of the key
   `ignore` for a rule that is not locked, and is empty for a locked
-  rule. The default `default_scope` is not in this version of checkit,
-  so pass a function.
+  rule. The default is
+  [`default_scope()`](https://www.rwhite.no/checkit/reference/default_scope.md).
 
 - messages:
 
@@ -88,6 +90,7 @@ Invisibly, the findings of
 Other runner:
 [`checkit_messages()`](https://www.rwhite.no/checkit/reference/checkit_messages.md),
 [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md),
+[`default_scope()`](https://www.rwhite.no/checkit/reference/default_scope.md),
 [`folder_findings()`](https://www.rwhite.no/checkit/reference/folder_findings.md),
 [`folder_report()`](https://www.rwhite.no/checkit/reference/folder_report.md),
 [`general_rules()`](https://www.rwhite.no/checkit/reference/general_rules.md),

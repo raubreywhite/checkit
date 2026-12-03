@@ -63,14 +63,19 @@ that another package can give its own words.</p>
 
 <dl><dt id="arg-texts">texts<a class="anchor" aria-label="anchor" href="#arg-texts"></a></dt>
 <dd><p>A list named by the names of rules. Each element is a named
-list with one or more of <code>pass_detail</code>, <code>fix</code> and the text arguments of
-that rule. <code>pass_detail</code> and <code>fix</code> replace those of the rule, see
-<code><a href="rule.html">rule()</a></code>. A text argument replaces the default value of that argument of
-the function of the rule. The one text argument is <code>exempt_calls</code> of
-<code>no_absolute_paths</code>, a character vector of functions. The name of each
-function is the package that the call names with <code>::</code>, such as
-<code>c(utils = "read.csv")</code>. The default of <code>exempt_calls</code> is empty. The
-rule stops when it runs with a function that has no package name.</p></dd>
+list with one or more of <code>pass_detail</code>, <code>fix</code>, <code>locked_reason</code> and the
+text arguments of that rule. <code>pass_detail</code>, <code>fix</code> and <code>locked_reason</code>
+replace those of the rule, see <code><a href="rule.html">rule()</a></code>. A text argument replaces the
+default value of that argument of the function of the rule. There are
+three text arguments:</p><ul><li><p><code>exempt_calls</code> of <code>no_absolute_paths</code>, a character vector of
+functions. The name of each function is the package that the call
+names with <code>::</code>, such as <code>c(utils = "read.csv")</code>. The default is
+empty. The rule stops when it runs with a function that has no
+package name.</p></li>
+<li><p><code>writer</code> of <code>frozen_versions_unchanged</code>, one string.</p></li>
+<li><p><code>holds</code> of <code>gitexclude_not_tracked</code>, one string. The default is
+<code>"data that git MUST NOT track"</code>.</p></li>
+</ul></dd>
 
 </dl></div>
     <div class="section level2">
@@ -80,7 +85,29 @@ rule stops when it runs with a function that has no package name.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Each rule reads the files that the scope gives, see the argument <code>scope</code>
-of <code><a href="folder_findings.html">folder_findings()</a></code>. Each rule parses each file and runs no code of it.</p><ul><li><p><code>loc_per_file</code>, parameter <code>limit</code>: each file of <code>files$code</code> has at
+of <code><a href="folder_findings.html">folder_findings()</a></code> and <code><a href="default_scope.html">default_scope()</a></code>. Each rule parses each file
+and runs no code of it. The 12 rules, in the order of the registry:</p><ul><li><p><code>rule_set_pinned</code>: each package of the key <code>packages</code> of the rule set
+of the project is installed, at its minimum version or newer. The key
+maps the name of each package to its minimum version, such as
+<code>packages: {checkit: 2026.12.3}</code>. Each FAIL has the path <code>""</code>.</p></li>
+<li><p><code>lower_case_names</code>: no path of <code>files$entries</code> has a capital letter in
+its name. The extension of a file does not count, and the paths of
+<code>files$exempt_paths</code> pass.</p></li>
+<li><p><code>frozen_versions_unchanged</code>, text argument <code>writer</code>: each manifest of
+<code>files$frozen</code> matches the files that it covers. A required manifest
+that is absent is a FAIL. So is a manifest line that is not
+<code>"&lt;md5&gt;  &lt;path&gt;"</code>, and each file that changed, was removed or was added
+after the manifest was written. The details name <code>writer</code>, the function
+that writes a manifest. The default of <code>writer</code> is
+<code>"checkit::freeze()"</code>.</p></li>
+<li><p><code>changelog_with_code</code>: in a git repository, each uncommitted change to a
+path that the regular expression <code>files$changelog_code</code> matches comes
+with a change to <code>CHANGELOG.md</code>. Outside git it passes.</p></li>
+<li><p><code>gitexclude_not_tracked</code>, text argument <code>holds</code>: git tracks no path
+with <code>gitexclude</code> in its name. <code>holds</code> ends the FAIL detail and tells
+what such a path holds. Outside git it passes. A rule set SHOULD lock
+it, and its <code>locked_reason</code> tells why.</p></li>
+<li><p><code>loc_per_file</code>, parameter <code>limit</code>: each file of <code>files$code</code> has at
 most <code>limit</code> code lines, as <code><a href="https://www.rwhite.no/org/reference/loc_per_file.html" class="external-link">org::loc_per_file()</a></code> counts them. A file
 that R cannot parse is a FAIL.</p></li>
 <li><p><code>cyclomatic_complexity</code>, parameter <code>limit</code>: each function that a
@@ -106,7 +133,9 @@ of <code>files$code</code> is an absolute path. No call of <code><a href="https:
 call of <code>exempt_calls</code> are exempt.</p></li>
 </ul><p>A text argument is an argument of the function of a rule that has a
 default value. The rule functions are internal, and
-<code>general_rules()[[name]]$fn</code> gives each one.</p>
+<code>general_rules()[[name]]$fn</code> gives each one. The function of
+<code>rule_set_pinned</code> has the argument <code>packages</code>, and the runner gives it the
+key <code>packages</code> of the rule set.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -114,6 +143,7 @@ default value. The rule functions are internal, and
 <code><a href="check_folder.html">check_folder()</a></code>,
 <code><a href="checkit_messages.html">checkit_messages()</a></code>,
 <code><a href="compose_rules.html">compose_rules()</a></code>,
+<code><a href="default_scope.html">default_scope()</a></code>,
 <code><a href="folder_findings.html">folder_findings()</a></code>,
 <code><a href="folder_report.html">folder_report()</a></code>,
 <code><a href="rule.html">rule()</a></code>,
@@ -123,10 +153,12 @@ default value. The rule functions are internal, and
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu">checkit</span><span class="fu">::</span><span class="fu">general_rules</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "loc_per_file"             "cyclomatic_complexity"   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3] "comment_share"            "no_environment_variables"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "no_local_assign"          "no_escape_hatches"       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [7] "no_absolute_paths"       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "rule_set_pinned"           "lower_case_names"         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [3] "frozen_versions_unchanged" "changelog_with_code"      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [5] "gitexclude_not_tracked"    "loc_per_file"             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "cyclomatic_complexity"     "comment_share"            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] "no_environment_variables"  "no_local_assign"          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [11] "no_escape_hatches"         "no_absolute_paths"        </span>
 <span class="r-in"><span><span class="va">own</span> <span class="op">&lt;-</span> <span class="fu">checkit</span><span class="fu">::</span><span class="fu">general_rules</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  no_absolute_paths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    fix <span class="op">=</span> <span class="st">"build each path from the folder argument"</span>,</span></span>
