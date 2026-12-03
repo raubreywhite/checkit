@@ -68,7 +68,8 @@ Other runner:
 [`checkit_messages()`](https://www.rwhite.no/checkit/reference/checkit_messages.md),
 [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md),
 [`folder_findings()`](https://www.rwhite.no/checkit/reference/folder_findings.md),
-[`folder_report()`](https://www.rwhite.no/checkit/reference/folder_report.md)
+[`folder_report()`](https://www.rwhite.no/checkit/reference/folder_report.md),
+[`rules()`](https://www.rwhite.no/checkit/reference/rules.md)
 
 ## Examples
 

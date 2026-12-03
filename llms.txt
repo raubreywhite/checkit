@@ -26,6 +26,8 @@ pak::pak("raubreywhite/checkit")
   : The findings of the rules for a project folder
 - [`folder_report()`](https://www.rwhite.no/checkit/reference/folder_report.md)
   : The lines that check_folder() prints
+- [`rules()`](https://www.rwhite.no/checkit/reference/rules.md) : Print
+  the rules that check a project
 - [`checkit_messages()`](https://www.rwhite.no/checkit/reference/checkit_messages.md)
   : The texts of the config messages of checkit
 
@@ -35,4 +37,17 @@ pak::pak("raubreywhite/checkit")
   rule
 - [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md)
   : Compose registries of rules
+
+## Freeze files
+
+- [`freeze()`](https://www.rwhite.no/checkit/reference/freeze.md) :
+  Freeze files with a manifest of their md5
+
+## Test the rules
+
+- [`expect_rule_red()`](https://www.rwhite.no/checkit/reference/expect_rule_red.md)
+  [`expect_rule_green()`](https://www.rwhite.no/checkit/reference/expect_rule_red.md)
+  : Test that a rule fails or passes
+- [`expect_rules_covered()`](https://www.rwhite.no/checkit/reference/expect_rules_covered.md)
+  : Test that each rule of a registry has a red and a green test
 

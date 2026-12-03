@@ -90,4 +90,5 @@ Other runner:
 [`checkit_messages()`](https://www.rwhite.no/checkit/reference/checkit_messages.md),
 [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md),
 [`folder_findings()`](https://www.rwhite.no/checkit/reference/folder_findings.md),
-[`rule()`](https://www.rwhite.no/checkit/reference/rule.md)
+[`rule()`](https://www.rwhite.no/checkit/reference/rule.md),
+[`rules()`](https://www.rwhite.no/checkit/reference/rules.md)

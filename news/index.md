@@ -13,3 +13,13 @@
   rule, and
   [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md)
   joins registries by name.
+- [`freeze()`](https://www.rwhite.no/checkit/reference/freeze.md) writes
+  the md5 of files to a manifest in md5sum format, with CR LF read as LF
+  in `.R` files.
+  [`rules()`](https://www.rwhite.no/checkit/reference/rules.md) prints
+  and returns the rules of a project folder.
+- [`expect_rule_red()`](https://www.rwhite.no/checkit/reference/expect_rule_red.md),
+  [`expect_rule_green()`](https://www.rwhite.no/checkit/reference/expect_rule_red.md)
+  and
+  [`expect_rules_covered()`](https://www.rwhite.no/checkit/reference/expect_rules_covered.md)
+  test that each rule of a registry has a red and a green test.
