@@ -3,7 +3,7 @@
 # The defaults general_rules() and default_scope come in later versions of
 # checkit. Until then, R CMD check would note them as unknown names, and CI
 # stops on a NOTE.
-utils::globalVariables(c("general_rules", "default_scope"))
+utils::globalVariables("default_scope")
 
 #' The findings of the rules for a project folder
 #'

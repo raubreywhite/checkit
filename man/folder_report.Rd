@@ -65,6 +65,7 @@ Other runner:
 \code{\link[=checkit_messages]{checkit_messages()}},
 \code{\link[=compose_rules]{compose_rules()}},
 \code{\link[=folder_findings]{folder_findings()}},
+\code{\link[=general_rules]{general_rules()}},
 \code{\link[=rule]{rule()}},
 \code{\link[=rules]{rules()}}
 }

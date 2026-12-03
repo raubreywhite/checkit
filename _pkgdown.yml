@@ -38,6 +38,7 @@ reference:
     contents:
       - rule
       - compose_rules
+      - general_rules
   - title: "Freeze files"
     contents:
       - freeze

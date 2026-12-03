@@ -42,6 +42,7 @@ Other runner:
 \code{\link[=checkit_messages]{checkit_messages()}},
 \code{\link[=folder_findings]{folder_findings()}},
 \code{\link[=folder_report]{folder_report()}},
+\code{\link[=general_rules]{general_rules()}},
 \code{\link[=rule]{rule()}},
 \code{\link[=rules]{rules()}}
 }

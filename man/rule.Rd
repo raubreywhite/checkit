@@ -69,6 +69,7 @@ Other runner:
 \code{\link[=compose_rules]{compose_rules()}},
 \code{\link[=folder_findings]{folder_findings()}},
 \code{\link[=folder_report]{folder_report()}},
+\code{\link[=general_rules]{general_rules()}},
 \code{\link[=rules]{rules()}}
 }
 \concept{runner}
