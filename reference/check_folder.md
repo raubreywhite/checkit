@@ -1,0 +1,92 @@
+# Check a project folder against its rules
+
+`check_folder()` prints the lines of
+[`folder_report()`](https://www.rwhite.no/checkit/reference/folder_report.md).
+In a session that is not interactive, it quits R with status 1 after a
+FAIL, so a script that calls it fails.
+
+## Usage
+
+``` r
+check_folder(
+  path = ".",
+  config = "checkit.yml",
+  rules = general_rules(),
+  sets = system.file("rules", package = "checkit"),
+  scope = default_scope,
+  messages = checkit_messages(),
+  set_pattern = "^checkit_([0-9]{4})_([0-9]{2})_([0-9]{2})$",
+  reserved_ignore = function(set) character(0),
+  reserved_rules = character(0)
+)
+```
+
+## Arguments
+
+- path:
+
+  The project folder.
+
+- config:
+
+  The name of the config file in `path`.
+
+- rules:
+
+  The registry: a named list of
+  [`rule()`](https://www.rwhite.no/checkit/reference/rule.md) entries,
+  such as
+  [`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md)
+  gives. The default `general_rules()` is not in this version of
+  checkit, so pass a registry.
+
+- sets:
+
+  The folder of the rule sets. The default is the folder `rules` of
+  checkit.
+
+- scope:
+
+  A function `scope(path, ignore)` that returns the named list `files`
+  that each rule function gets. `ignore` holds the folders of the key
+  `ignore` for a rule that is not locked, and is empty for a locked
+  rule. The default `default_scope` is not in this version of checkit,
+  so pass a function.
+
+- messages:
+
+  The texts of the config messages, a named list as
+  [`checkit_messages()`](https://www.rwhite.no/checkit/reference/checkit_messages.md)
+  gives.
+
+- set_pattern:
+
+  A regular expression that each name of a rule set matches. Its three
+  groups are the year, the month and the day of the set.
+
+- reserved_ignore:
+
+  A function of the name of the set of the project that returns regular
+  expressions. An entry of `ignore` that one of them matches is an
+  error.
+
+- reserved_rules:
+
+  A named character vector. Each name is a name that the keys `rules`
+  and `allow` MUST NOT hold. The error is
+  `"<config>: <key>: <name> <value>"`, so each value is the rest of the
+  message.
+
+## Value
+
+Invisibly, the findings of
+[`folder_findings()`](https://www.rwhite.no/checkit/reference/folder_findings.md).
+
+## See also
+
+Other runner:
+[`checkit_messages()`](https://www.rwhite.no/checkit/reference/checkit_messages.md),
+[`compose_rules()`](https://www.rwhite.no/checkit/reference/compose_rules.md),
+[`folder_findings()`](https://www.rwhite.no/checkit/reference/folder_findings.md),
+[`folder_report()`](https://www.rwhite.no/checkit/reference/folder_report.md),
+[`rule()`](https://www.rwhite.no/checkit/reference/rule.md)
