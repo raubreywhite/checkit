@@ -123,26 +123,77 @@ count_params <- function(entry, name, config) {
   return(entry)
 }
 
+# A test rule named `name`: a FAIL for each path of files$entries with a
+# capital letter in its name, other than R and README.md.
+capital_name_rule <- function(name) {
+  return(rule(
+    function(path, files) {
+      names <- sub("\\.R$", "", basename(files$entries))
+      bad <- files$entries[
+        grepl("[A-Z]", names) & !names %in% c("R", "README.md")
+      ]
+      return(finding_rows(
+        name,
+        "FAIL",
+        bad,
+        paste0(bad, ": a capital letter in the name", recycle0 = TRUE)
+      ))
+    },
+    "no capital letter in a name",
+    "rename it in lower case"
+  ))
+}
+
+# A test rule named `name` with the parameter `limit`: a FAIL for each .R
+# file of files$entries with more than `limit` lines.
+line_limit_rule <- function(name) {
+  return(rule(
+    function(path, files, limit) {
+      r <- r_files(path, files$entries)
+      n <- vapply(
+        file.path(path, r),
+        function(f) return(length(readLines(f, warn = FALSE))),
+        integer(1)
+      )
+      bad <- n > limit
+      return(finding_rows(
+        name,
+        "FAIL",
+        r[bad],
+        paste0(r[bad], ": ", n[bad], " lines", recycle0 = TRUE)
+      ))
+    },
+    function(entry) {
+      return(paste("no .R file has more than", entry$limit, "lines"))
+    },
+    function(detail) return(paste0("split ", sub(":.*$", "", detail))),
+    check_params = count_params
+  ))
+}
+
+# The registry of the tests of the red and green helpers. Its rule names
+# are those of no rule of general_rules(), so that the records of these
+# tests cannot stand in for a missing test of a general rule.
+helper_rules <- function() {
+  return(list(
+    demo_capital_names = capital_name_rule("demo_capital_names"),
+    demo_line_limit = line_limit_rule("demo_line_limit")
+  ))
+}
+
+# The set house_2026_11_17 of helper_rules(), for local_project().
+helper_set <- c(
+  "demo_capital_names: fail",
+  "demo_line_limit:",
+  "  level: fail",
+  "  limit: 1000"
+)
+
 # The registry of the tests. The rules carry the names of pbn's rules, so
 # that the config errors name the same rules as pbn's tests.
 test_rules <- function() {
   return(list(
-    lower_case_names = rule(
-      function(path, files) {
-        names <- sub("\\.R$", "", basename(files$entries))
-        bad <- files$entries[
-          grepl("[A-Z]", names) & !names %in% c("R", "README.md")
-        ]
-        return(finding_rows(
-          "lower_case_names",
-          "FAIL",
-          bad,
-          paste0(bad, ": a capital letter in the name", recycle0 = TRUE)
-        ))
-      },
-      "no capital letter in a name",
-      "rename it in lower case"
-    ),
+    lower_case_names = capital_name_rule("lower_case_names"),
     results_contract = rule(
       function(path, files) return(no_findings()),
       "every results file passes",
@@ -163,28 +214,7 @@ test_rules <- function() {
       "remove it from git",
       locked_reason = gitexclude_reason
     ),
-    loc_per_file = rule(
-      function(path, files, limit) {
-        r <- r_files(path, files$entries)
-        n <- vapply(
-          file.path(path, r),
-          function(f) return(length(readLines(f, warn = FALSE))),
-          integer(1)
-        )
-        bad <- n > limit
-        return(finding_rows(
-          "loc_per_file",
-          "FAIL",
-          r[bad],
-          paste0(r[bad], ": ", n[bad], " lines", recycle0 = TRUE)
-        ))
-      },
-      function(entry) {
-        return(paste("no .R file has more than", entry$limit, "lines"))
-      },
-      function(detail) return(paste0("split ", sub(":.*$", "", detail))),
-      check_params = count_params
-    ),
+    loc_per_file = line_limit_rule("loc_per_file"),
     cyclomatic_complexity = rule(
       function(path, files, limit) return(no_findings()),
       function(entry) {

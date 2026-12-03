@@ -1,10 +1,5 @@
 # The runner: folder_findings(), folder_report() and check_folder().
 
-# The defaults general_rules() and default_scope come in later versions of
-# checkit. Until then, R CMD check would note them as unknown names, and CI
-# stops on a NOTE.
-utils::globalVariables("default_scope")
-
 #' The findings of the rules for a project folder
 #'
 #' `folder_findings()` reads the config file of the folder `path`. It runs
@@ -33,16 +28,19 @@ utils::globalVariables("default_scope")
 #'
 #' @param path The project folder.
 #' @param config The name of the config file in `path`.
+#' A rule set MAY hold the key `packages`, a map from the name of a package
+#' to its minimum version. It is not a rule. The runner gives it to each rule
+#' function that has the argument `packages`, such as the function of
+#' `rule_set_pinned`.
+#'
 #' @param rules The registry: a named list of [rule()] entries, such as
-#'   [compose_rules()] gives. The default `general_rules()` is not in this
-#'   version of checkit, so pass a registry.
+#'   [compose_rules()] gives. The default is [general_rules()].
 #' @param sets The folder of the rule sets. The default is the folder
 #'   `rules` of checkit.
 #' @param scope A function `scope(path, ignore)` that returns the named list
 #'   `files` that each rule function gets. `ignore` holds the folders of the
 #'   key `ignore` for a rule that is not locked, and is empty for a locked
-#'   rule. The default `default_scope` is not in this version of checkit, so
-#'   pass a function.
+#'   rule. The default is [default_scope()].
 #' @param messages The texts of the config messages, a named list as
 #'   [checkit_messages()] gives.
 #' @param set_pattern A regular expression that each name of a rule set
@@ -266,17 +264,19 @@ run_rules <- function(path, cx) {
   }
   config <- read_config(path, cx)
   files <- scope_cache(path, config$ignore, cx$scope)
+  packages <- set_packages(config$set, cx)
   out <- list()
   # A rule that the set of the project does not have does not run, and
-  # prints no line.
-  for (name in intersect(names(cx$rules), names(config$rules))) {
+  # prints no line. The key packages of the set is not a rule.
+  run <- setdiff(intersect(names(cx$rules), names(config$rules)), "packages")
+  for (name in run) {
     entry <- config$rules[[name]]
     out[[name]] <- rule_findings(
       path,
       name,
       cx$rules[[name]],
       entry,
-      config$set,
+      list(set = config$set, packages = packages),
       files(isTRUE(entry$locked)),
       cx$config
     )
@@ -325,10 +325,39 @@ bind_findings <- function(rows) {
   return(do.call(rbind, unname(rows)))
 }
 
+# The key packages of the rule set `set` of the folder `cx$sets`, a named
+# list, or an empty list when the set has no such key. A number and a
+# boolean word stay the text of the file, so the version 1.0 stays "1.0"
+# and not 1, and the name y stays "y".
+set_packages <- function(set, cx) {
+  text <- readLines(
+    file.path(cx$sets, paste0(set, ".yml")),
+    warn = FALSE,
+    encoding = "UTF-8"
+  )
+  as_text <- function(x) return(x)
+  x <- yaml::yaml.load(
+    paste(text, collapse = "\n"),
+    handlers = list(
+      "float#fix" = as_text,
+      int = as_text,
+      "bool#yes" = as_text,
+      "bool#no" = as_text
+    )
+  )
+  packages <- x[["packages"]]
+  if (is.null(packages)) {
+    return(list())
+  }
+  return(packages)
+}
+
 # The findings of the rule `name`, with the rule() `def` and the entry
 # `entry` of the config. A rule that is off gives one OFF row. Each finding
-# of a rule that runs gets the level of the rule as its status. A rule
-# function with the argument `set` gets the name of the set of the project.
+# of a rule that runs gets the level of the rule as its status. `set` is a
+# list with `set`, the name of the set of the project, and `packages`, its
+# key packages. A rule function with the argument `set` gets the name, and
+# one with the argument `packages` gets the key.
 rule_findings <- function(path, name, def, entry, set, files, config) {
   if (identical(entry$level, "off")) {
     return(finding_rows(name, "OFF", "", paste("off in", config)))
@@ -338,7 +367,10 @@ rule_findings <- function(path, name, def, entry, set, files, config) {
     entry[setdiff(names(entry), c("level", "locked"))]
   )
   if ("set" %in% names(formals(def$fn))) {
-    args$set <- set
+    args$set <- set$set
+  }
+  if ("packages" %in% names(formals(def$fn))) {
+    args["packages"] <- list(set$packages)
   }
   found <- do.call(def$fn, args)
   if (nrow(found) == 0) {

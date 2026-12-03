@@ -19,11 +19,14 @@ folder_findings(
 \arguments{
 \item{path}{The project folder.}
 
-\item{config}{The name of the config file in \code{path}.}
+\item{config}{The name of the config file in \code{path}.
+A rule set MAY hold the key \code{packages}, a map from the name of a package
+to its minimum version. It is not a rule. The runner gives it to each rule
+function that has the argument \code{packages}, such as the function of
+\code{rule_set_pinned}.}
 
 \item{rules}{The registry: a named list of \code{\link[=rule]{rule()}} entries, such as
-\code{\link[=compose_rules]{compose_rules()}} gives. The default \code{general_rules()} is not in this
-version of checkit, so pass a registry.}
+\code{\link[=compose_rules]{compose_rules()}} gives. The default is \code{\link[=general_rules]{general_rules()}}.}
 
 \item{sets}{The folder of the rule sets. The default is the folder
 \code{rules} of checkit.}
@@ -31,8 +34,7 @@ version of checkit, so pass a registry.}
 \item{scope}{A function \code{scope(path, ignore)} that returns the named list
 \code{files} that each rule function gets. \code{ignore} holds the folders of the
 key \code{ignore} for a rule that is not locked, and is empty for a locked
-rule. The default \code{default_scope} is not in this version of checkit, so
-pass a function.}
+rule. The default is \code{\link[=default_scope]{default_scope()}}.}
 
 \item{messages}{The texts of the config messages, a named list as
 \code{\link[=checkit_messages]{checkit_messages()}} gives.}
@@ -120,6 +122,7 @@ Other runner:
 \code{\link[=check_folder]{check_folder()}},
 \code{\link[=checkit_messages]{checkit_messages()}},
 \code{\link[=compose_rules]{compose_rules()}},
+\code{\link[=default_scope]{default_scope()}},
 \code{\link[=folder_report]{folder_report()}},
 \code{\link[=general_rules]{general_rules()}},
 \code{\link[=rule]{rule()}},

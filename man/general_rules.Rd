@@ -8,14 +8,21 @@ general_rules(texts = list())
 }
 \arguments{
 \item{texts}{A list named by the names of rules. Each element is a named
-list with one or more of \code{pass_detail}, \code{fix} and the text arguments of
-that rule. \code{pass_detail} and \code{fix} replace those of the rule, see
-\code{\link[=rule]{rule()}}. A text argument replaces the default value of that argument of
-the function of the rule. The one text argument is \code{exempt_calls} of
-\code{no_absolute_paths}, a character vector of functions. The name of each
-function is the package that the call names with \code{::}, such as
-\code{c(utils = "read.csv")}. The default of \code{exempt_calls} is empty. The
-rule stops when it runs with a function that has no package name.}
+list with one or more of \code{pass_detail}, \code{fix}, \code{locked_reason} and the
+text arguments of that rule. \code{pass_detail}, \code{fix} and \code{locked_reason}
+replace those of the rule, see \code{\link[=rule]{rule()}}. A text argument replaces the
+default value of that argument of the function of the rule. There are
+three text arguments:
+\itemize{
+\item \code{exempt_calls} of \code{no_absolute_paths}, a character vector of
+functions. The name of each function is the package that the call
+names with \code{::}, such as \code{c(utils = "read.csv")}. The default is
+empty. The rule stops when it runs with a function that has no
+package name.
+\item \code{writer} of \code{frozen_versions_unchanged}, one string.
+\item \code{holds} of \code{gitexclude_not_tracked}, one string. The default is
+\code{"data that git MUST NOT track"}.
+}}
 }
 \value{
 A named list of \code{\link[=rule]{rule()}} entries.
@@ -27,8 +34,30 @@ that another package can give its own words.
 }
 \details{
 Each rule reads the files that the scope gives, see the argument \code{scope}
-of \code{\link[=folder_findings]{folder_findings()}}. Each rule parses each file and runs no code of it.
+of \code{\link[=folder_findings]{folder_findings()}} and \code{\link[=default_scope]{default_scope()}}. Each rule parses each file
+and runs no code of it. The 12 rules, in the order of the registry:
 \itemize{
+\item \code{rule_set_pinned}: each package of the key \code{packages} of the rule set
+of the project is installed, at its minimum version or newer. The key
+maps the name of each package to its minimum version, such as
+\verb{packages: \{checkit: 2026.12.3\}}. Each FAIL has the path \code{""}.
+\item \code{lower_case_names}: no path of \code{files$entries} has a capital letter in
+its name. The extension of a file does not count, and the paths of
+\code{files$exempt_paths} pass.
+\item \code{frozen_versions_unchanged}, text argument \code{writer}: each manifest of
+\code{files$frozen} matches the files that it covers. A required manifest
+that is absent is a FAIL. So is a manifest line that is not
+\code{"<md5>  <path>"}, and each file that changed, was removed or was added
+after the manifest was written. The details name \code{writer}, the function
+that writes a manifest. The default of \code{writer} is
+\code{"checkit::freeze()"}.
+\item \code{changelog_with_code}: in a git repository, each uncommitted change to a
+path that the regular expression \code{files$changelog_code} matches comes
+with a change to \code{CHANGELOG.md}. Outside git it passes.
+\item \code{gitexclude_not_tracked}, text argument \code{holds}: git tracks no path
+with \code{gitexclude} in its name. \code{holds} ends the FAIL detail and tells
+what such a path holds. Outside git it passes. A rule set SHOULD lock
+it, and its \code{locked_reason} tells why.
 \item \code{loc_per_file}, parameter \code{limit}: each file of \code{files$code} has at
 most \code{limit} code lines, as \code{org::loc_per_file()} counts them. A file
 that R cannot parse is a FAIL.
@@ -57,7 +86,9 @@ call of \code{exempt_calls} are exempt.
 
 A text argument is an argument of the function of a rule that has a
 default value. The rule functions are internal, and
-\code{general_rules()[[name]]$fn} gives each one.
+\code{general_rules()[[name]]$fn} gives each one. The function of
+\code{rule_set_pinned} has the argument \code{packages}, and the runner gives it the
+key \code{packages} of the rule set.
 }
 \examples{
 names(checkit::general_rules())
@@ -74,6 +105,7 @@ Other runner:
 \code{\link[=check_folder]{check_folder()}},
 \code{\link[=checkit_messages]{checkit_messages()}},
 \code{\link[=compose_rules]{compose_rules()}},
+\code{\link[=default_scope]{default_scope()}},
 \code{\link[=folder_findings]{folder_findings()}},
 \code{\link[=folder_report]{folder_report()}},
 \code{\link[=rule]{rule()}},

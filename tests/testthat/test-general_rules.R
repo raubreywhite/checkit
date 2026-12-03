@@ -1,8 +1,13 @@
-test_that("general_rules() gives the 7 code rules, and each passes a clean project", {
+test_that("general_rules() gives the 12 rules, and each code rule passes a clean project", {
   rules <- general_rules()
   expect_identical(
     names(rules),
     c(
+      "rule_set_pinned",
+      "lower_case_names",
+      "frozen_versions_unchanged",
+      "changelog_with_code",
+      "gitexclude_not_tracked",
       "loc_per_file",
       "cyclomatic_complexity",
       "comment_share",
@@ -72,14 +77,14 @@ test_that("texts stops on a name that is not a rule or not a text", {
   )
   expect_error(
     general_rules(list(loc_per_file = list(limit = 3))),
-    "texts: loc_per_file MUST be a named list of: pass_detail, fix.",
+    "texts: loc_per_file MUST be a named list of: pass_detail, fix, locked_reason.",
     fixed = TRUE
   )
   expect_error(
     general_rules(list(no_absolute_paths = list(exempt = "x"))),
     paste(
       "texts: no_absolute_paths MUST be a named list of: pass_detail, fix,",
-      "exempt_calls."
+      "locked_reason, exempt_calls."
     ),
     fixed = TRUE
   )
@@ -88,4 +93,43 @@ test_that("texts stops on a name that is not a rule or not a text", {
     "texts MUST be a list named by the names of rules.",
     fixed = TRUE
   )
+})
+
+test_that("check_folder() on a project of checkit_2026_12_03 prints each of the 12 rules", {
+  home <- withr::local_tempdir()
+  writeLines("extends: checkit_2026_12_03", file.path(home, "checkit.yml"))
+  dir.create(file.path(home, "R"))
+  writeLines("x <- 1", file.path(home, "R", "ok.R"))
+  writeLines("Sys.getenv(\"A\")", file.path(home, "R", "Env.R"))
+  quit_status <- NULL
+  local_mocked_bindings(quit_r = function(status) {
+    quit_status <<- status
+    return(invisible(NULL))
+  })
+  out <- utils::capture.output(found <- check_folder(home))
+  rules <- names(general_rules())
+  expect_identical(unique(found$rule), rules)
+  expect_identical(length(rules), 12L)
+  for (r in rules) {
+    expect_true(
+      any(grepl(paste0("^(PASS|WARN|FAIL)  ", r, "  "), out)),
+      label = r
+    )
+  }
+  expect_identical(
+    out[1],
+    "Rules: checkit_2026_12_03, 0 overrides, 0 allowed paths (checkit.yml)"
+  )
+  expect_identical(
+    found$status[
+      found$rule %in% c("lower_case_names", "no_environment_variables")
+    ],
+    c("FAIL", "FAIL")
+  )
+  expect_identical(
+    found$status[found$rule == "rule_set_pinned"],
+    "PASS"
+  )
+  expect_identical(utils::tail(out, 1), "10 PASS, 0 WARN, 2 FAIL, 0 OFF")
+  expect_identical(quit_status, if (interactive()) NULL else 1)
 })

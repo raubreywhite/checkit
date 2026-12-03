@@ -39,6 +39,7 @@ reference:
       - rule
       - compose_rules
       - general_rules
+      - default_scope
   - title: "Freeze files"
     contents:
       - freeze

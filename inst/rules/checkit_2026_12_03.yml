@@ -1,0 +1,76 @@
+# The rule set checkit_2026_12_03 of checkit::check_folder(). It holds the
+# 12 general rules of checkit::general_rules().
+#
+# checkit never changes this file. A change to the rules is a new file
+# beside it, with the date of the change in its name. A project names its
+# set in checkit.yml, so a new version of checkit does not change its rules.
+#
+# Each rule has a level:
+#   fail  a finding fails, and check_folder() quits R with status 1.
+#   warn  a finding is a warning.
+#   off   check_folder() does not run the rule, and prints OFF.
+#
+# locked: true marks a rule that checkit.yml cannot set to warn or off, and
+# cannot allow a path for.
+#
+# ?general_rules gives the details of each rule.
+
+# The packages that this set needs, each with its minimum version.
+packages: {checkit: 2026.12.3}
+
+# Each package of packages is installed at its minimum version or newer.
+rule_set_pinned: fail
+
+# No capital letter in the name of a file or a folder.
+lower_case_names: fail
+
+# Each manifest of checkit::freeze() matches the files that it covers.
+frozen_versions_unchanged: fail
+
+# In a git repository, an uncommitted change to the code comes with a
+# change to CHANGELOG.md.
+changelog_with_code: warn
+
+# git tracks no path with gitexclude in its name.
+gitexclude_not_tracked:
+  level: fail
+  locked: true
+
+# No .R file has more than `limit` code lines.
+loc_per_file:
+  level: fail
+  limit: 1000
+
+# No function scores above `limit` in cyclocomp::cyclocomp().
+cyclomatic_complexity:
+  level: fail
+  limit: 15
+
+# In each .R file, the comment lines are at most the share `limit` of the
+# lines that are not blank.
+comment_share:
+  level: warn
+  limit: 0.25
+
+# No .R file calls Sys.getenv() or Sys.setenv().
+no_environment_variables: fail
+
+# No .R file uses a construct of `forbid`.
+no_local_assign:
+  level: fail
+  forbid:
+    - local()
+    - assign()
+    - delayedAssign()
+    - assignInNamespace()
+    - assignInMyNamespace()
+    - "<<-"
+    - "->>"
+
+# No .R file calls suppressWarnings(), suppressMessages(), try(),
+# tryCatch() or withCallingHandlers().
+no_escape_hatches: warn
+
+# No string in an .R file is an absolute path, and no file.path() or
+# fs::path() starts from a string.
+no_absolute_paths: fail

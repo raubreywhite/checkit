@@ -67,6 +67,7 @@ Other runner:
 \code{\link[=check_folder]{check_folder()}},
 \code{\link[=checkit_messages]{checkit_messages()}},
 \code{\link[=compose_rules]{compose_rules()}},
+\code{\link[=default_scope]{default_scope()}},
 \code{\link[=folder_findings]{folder_findings()}},
 \code{\link[=folder_report]{folder_report()}},
 \code{\link[=general_rules]{general_rules()}},

@@ -3,6 +3,7 @@
 export(check_folder)
 export(checkit_messages)
 export(compose_rules)
+export(default_scope)
 export(expect_rule_green)
 export(expect_rule_red)
 export(expect_rules_covered)
