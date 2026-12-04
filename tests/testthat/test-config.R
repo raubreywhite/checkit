@@ -511,3 +511,75 @@ test_that("the level off as YAML reads it or in quotes, and a quoted path, pass"
   expect_identical(config$rules$results_contract$locked, TRUE)
   expect_identical(config$rules$loc_per_file$limit, 1000L)
 })
+
+# The entry of the rule demo_params after the override `lines` of pbn.yml.
+# The set gives demo_params an empty sequence, a sequence of three and a
+# map of two keys.
+override_params <- function(lines) {
+  p <- local_project()
+  writeLines(
+    c(
+      set_2026_11_17,
+      "demo_params:",
+      "  level: warn",
+      "  empty: []",
+      "  short: [x, y, z]",
+      "  calls:",
+      "    a: one",
+      "    b: two"
+    ),
+    file.path(p$sets, "house_2026_11_17.yml")
+  )
+  rules <- c(
+    test_rules(),
+    list(
+      demo_params = rule(
+        function(path, files, empty, short, calls) return(no_findings()),
+        "no finding",
+        "never"
+      )
+    )
+  )
+  write_pbn_yml(p$home, "rules:", "  demo_params:", paste0("    ", lines))
+  cx <- do.call(run_context, pbn_args(p, rules)[-1])
+  return(read_config(p$home, cx)$rules$demo_params)
+}
+
+test_that("a sequence override of an empty sequence of the set arrives whole", {
+  expect_identical(
+    override_params("empty: [Key points, Next steps]"),
+    list(
+      level = "warn",
+      empty = list("Key points", "Next steps"),
+      short = c("x", "y", "z"),
+      calls = list(a = "one", b = "two"),
+      locked = FALSE
+    )
+  )
+})
+
+test_that("a map override changes its keys and keeps the other keys of the set", {
+  expect_identical(
+    override_params("calls: {b: three}"),
+    list(
+      level = "warn",
+      empty = list(),
+      short = c("x", "y", "z"),
+      calls = list(a = "one", b = "three"),
+      locked = FALSE
+    )
+  )
+})
+
+test_that("a shorter sequence override replaces a sequence of the set whole", {
+  expect_identical(
+    override_params("short: [q]"),
+    list(
+      level = "warn",
+      empty = list(),
+      short = list("q"),
+      calls = list(a = "one", b = "two"),
+      locked = FALSE
+    )
+  )
+})

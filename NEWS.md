@@ -1,3 +1,7 @@
+# checkit 2026.12.5
+
+- A sequence or a scalar in the key `rules` of the config file replaces the parameter of the set whole. Before, the config reader lost a sequence that overrides an empty sequence of the set, such as `lists_under: []`, with no error. A map still merges key by key.
+
 # checkit 2026.12.4
 
 - A rule MAY report SKIP. At the levels `fail` and `warn` the runner keeps it as SKIP, with no fix. The count line holds SKIP only when there is one, and `check_folder()` quits only on FAIL.

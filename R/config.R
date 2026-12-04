@@ -352,7 +352,7 @@ locked_tail <- function(rule, cx) {
 }
 
 # The entry of `rule` in the set, `entry`, with the override `value` of the
-# config file merged into it.
+# config file, after the checks. apply_override() sets the parameters.
 merge_override <- function(rule, value, entry, cx) {
   where <- paste0(cx$config, ": rules: ", rule)
   if (is_one_string(value)) {
@@ -386,7 +386,23 @@ merge_override <- function(rule, value, entry, cx) {
       call. = FALSE
     )
   }
-  return(utils::modifyList(entry, value))
+  return(apply_override(entry, value))
+}
+
+# The entry `entry` of the set with each parameter of the override `value`.
+# A parameter that the config file sets as a sequence or a scalar replaces
+# the value of the set whole. A parameter that it sets as a map merges key by
+# key, and a null drops the parameter, as utils::modifyList() does.
+apply_override <- function(entry, value) {
+  for (name in names(value)) {
+    param <- value[[name]]
+    if (is.null(param) || (is.list(param) && !is.null(names(param)))) {
+      entry <- utils::modifyList(entry, value[name])
+    } else {
+      entry[name] <- list(param)
+    }
+  }
+  return(entry)
 }
 
 # Stops when the override `value` sets locked, or a parameter that the
