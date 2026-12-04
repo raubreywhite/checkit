@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">checkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,6 +43,10 @@
       <small>Source: <a href="https://github.com/raubreywhite/checkit/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2026.12.5" id="checkit-2026125">checkit 2026.12.5<a class="anchor" aria-label="anchor" href="#checkit-2026125"></a></h2>
+<ul><li>A sequence or a scalar in the key <code>rules</code> of the config file replaces the parameter of the set whole. Before, the config reader lost a sequence that overrides an empty sequence of the set, such as <code>lists_under: []</code>, with no error. A map still merges key by key.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2026.12.4" id="checkit-2026124">checkit 2026.12.4<a class="anchor" aria-label="anchor" href="#checkit-2026124"></a></h2>
 <ul><li>A rule MAY report SKIP. At the levels <code>fail</code> and <code>warn</code> the runner keeps it as SKIP, with no fix. The count line holds SKIP only when there is one, and <code><a href="../reference/check_folder.html">check_folder()</a></code> quits only on FAIL.</li>

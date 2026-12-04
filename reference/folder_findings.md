@@ -97,10 +97,11 @@ The config file holds four keys:
   parameters. A rule that the registry has and the set does not have
   does not run and gives no line.
 
-- `rules` changes the level or a parameter of a rule, merged into the
-  entry of the set. A short form such as `name: warn` changes the level
-  only. The set marks a locked rule with `locked: true`, and the config
-  file cannot change its level.
+- `rules` changes the level or a parameter of a rule in the entry of the
+  set. A sequence or a scalar replaces the value of the set whole. A map
+  changes its keys and keeps the other keys of the set. A short form
+  such as `name: warn` changes the level only. The set marks a locked
+  rule with `locked: true`, and the config file cannot change its level.
 
 - `allow` lists paths for each rule. A path covers the findings with
   that path and with each path under it. A covered finding is WARN, with
