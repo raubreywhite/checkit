@@ -1,3 +1,7 @@
+# checkit 2026.12.4
+
+- A rule MAY report SKIP. At the levels `fail` and `warn` the runner keeps it as SKIP, with no fix. The count line holds SKIP only when there is one, and `check_folder()` quits only on FAIL.
+
 # checkit 2026.12.3
 
 - First version: the package frame.

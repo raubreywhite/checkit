@@ -389,3 +389,26 @@ with_fix <- function(detail, fix) {
 exact_regexp <- function(x) {
   return(paste0("^", gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", x), "$"))
 }
+
+# The detail of the SKIP of skip_rule().
+skip_detail <- "R/ok.R: no source to check"
+
+# A test rule named `name` that gives one SKIP on R/ok.R. Its fix is never
+# added to a SKIP.
+skip_rule <- function(name) {
+  return(rule(
+    function(path, files) {
+      return(finding_rows(name, "SKIP", "R/ok.R", skip_detail))
+    },
+    "never this pass",
+    "never this fix"
+  ))
+}
+
+# The registry of test_rules(), with the rule unknown_path replaced by a
+# rule that gives one SKIP.
+skip_rules <- function() {
+  rules <- test_rules()
+  rules$unknown_path <- skip_rule("unknown_path")
+  return(rules)
+}

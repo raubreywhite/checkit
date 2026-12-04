@@ -54,8 +54,10 @@ message.}
 }
 \value{
 A character vector of the lines. The attribute \code{findings} holds
-the findings of \code{\link[=folder_findings]{folder_findings()}}, and the attribute \code{counts} holds
-the counts of PASS, WARN, FAIL and OFF.
+the findings of \code{\link[=folder_findings]{folder_findings()}}. The attribute \code{counts} is a named
+integer vector with 5 elements: the counts of PASS, WARN, FAIL, SKIP and
+OFF. The count line holds SKIP, after FAIL, only when the count of SKIP
+is more than 0.
 }
 \description{
 \code{folder_report()} gives the lines of \code{\link[=check_folder]{check_folder()}}: the line of the

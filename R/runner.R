@@ -56,7 +56,9 @@
 #' @return A data.frame of the findings with the columns `rule`, `status`,
 #'   `path` and `detail`. It has one row for each finding. A rule that runs
 #'   and finds nothing has one PASS row, and a rule that is off has one OFF
-#'   row. The detail of each WARN and FAIL ends with `". Fix: <fix>."`.
+#'   row. A SKIP row of a rule stays SKIP at the levels `fail` and `warn`,
+#'   and the key `allow` does not change it. The detail of each WARN and
+#'   FAIL ends with `". Fix: <fix>."`. The detail of a SKIP has no fix.
 #' @examples
 #' home <- file.path(tempdir(), "checkit_findings_example")
 #' dir.create(file.path(home, "rules"), recursive = TRUE)
@@ -120,8 +122,10 @@ folder_findings <- function(
 #'
 #' @inheritParams folder_findings
 #' @return A character vector of the lines. The attribute `findings` holds
-#'   the findings of [folder_findings()], and the attribute `counts` holds
-#'   the counts of PASS, WARN, FAIL and OFF.
+#'   the findings of [folder_findings()]. The attribute `counts` is a named
+#'   integer vector with 5 elements: the counts of PASS, WARN, FAIL, SKIP and
+#'   OFF. The count line holds SKIP, after FAIL, only when the count of SKIP
+#'   is more than 0.
 #' @family runner
 #' @export
 folder_report <- function(
@@ -152,14 +156,16 @@ folder_report <- function(
     which = "right"
   )
   counts <- vapply(
-    c("PASS", "WARN", "FAIL", "OFF"),
+    c("PASS", "WARN", "FAIL", "SKIP", "OFF"),
     function(s) return(sum(findings$status == s)),
     integer(1)
   )
+  # The count line holds SKIP only when a finding is a SKIP.
+  shown <- counts[names(counts) != "SKIP" | counts > 0]
   out <- c(
     rules_line(run$config, cx$config),
     lines,
-    paste0(counts, " ", names(counts), collapse = ", ")
+    paste0(shown, " ", names(shown), collapse = ", ")
   )
   attr(out, "findings") <- findings
   attr(out, "counts") <- counts
@@ -170,7 +176,7 @@ folder_report <- function(
 #'
 #' `check_folder()` prints the lines of [folder_report()]. In a session that
 #' is not interactive, it quits R with status 1 after a FAIL, so a script
-#' that calls it fails.
+#' that calls it fails. A WARN or a SKIP does not quit R.
 #'
 #' @inheritParams folder_findings
 #' @return Invisibly, the findings of [folder_findings()].
@@ -354,7 +360,8 @@ set_packages <- function(set, cx) {
 
 # The findings of the rule `name`, with the rule() `def` and the entry
 # `entry` of the config. A rule that is off gives one OFF row. Each finding
-# of a rule that runs gets the level of the rule as its status. `set` is a
+# of a rule that runs, other than a PASS or a SKIP, gets the level of the
+# rule as its status. `set` is a
 # list with `set`, the name of the set of the project, and `packages`, its
 # key packages. A rule function with the argument `set` gets the name, and
 # one with the argument `packages` gets the key.
@@ -381,20 +388,21 @@ rule_findings <- function(path, name, def, entry, set, files, config) {
     }
     return(finding_rows(name, "PASS", "", pass))
   }
-  open <- found$status != "PASS"
+  # A SKIP keeps its status at each level.
+  open <- !found$status %in% c("PASS", "SKIP")
   found$status[open] <- toupper(entry$level)
   return(found)
 }
 
 # The findings after the key allow. An allowed finding is a WARN with
-# "(allowed)" at the end. An entry that matches no finding is a WARN of the
-# rule allow.
+# "(allowed)" at the end. An entry does not change a PASS, an OFF or a
+# SKIP. An entry that matches no other finding is a WARN of the rule allow.
 apply_allow <- function(findings, rules, config) {
   allow <- rules$allow
   if (nrow(allow) == 0) {
     return(findings)
   }
-  open <- !findings$status %in% c("PASS", "OFF")
+  open <- !findings$status %in% c("PASS", "OFF", "SKIP")
   # covers[i, j]: the entry j covers the finding i, because the finding has
   # the path of the entry or a path under it.
   covers <- vapply(

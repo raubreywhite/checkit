@@ -56,7 +56,9 @@ message.}
 A data.frame of the findings with the columns \code{rule}, \code{status},
 \code{path} and \code{detail}. It has one row for each finding. A rule that runs
 and finds nothing has one PASS row, and a rule that is off has one OFF
-row. The detail of each WARN and FAIL ends with \code{". Fix: <fix>."}.
+row. A SKIP row of a rule stays SKIP at the levels \code{fail} and \code{warn},
+and the key \code{allow} does not change it. The detail of each WARN and
+FAIL ends with \code{". Fix: <fix>."}. The detail of a SKIP has no fix.
 }
 \description{
 \code{folder_findings()} reads the config file of the folder \code{path}. It runs

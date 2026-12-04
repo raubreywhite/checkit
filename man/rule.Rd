@@ -44,7 +44,9 @@ The parameters of the entry of the rule set, such as \code{limit}, arrive as
 named arguments. When \code{fn} has an argument \code{set}, \code{set} is the name of the
 rule set of the project. \code{fn} returns a data.frame with the columns \code{rule},
 \code{status}, \code{path} and \code{detail}, one row for each finding. Zero rows means
-PASS. The runner gives each row that is not PASS the level of the rule.
+PASS. A row MAY have the status \code{"SKIP"}. At the levels \code{fail} and \code{warn},
+the runner keeps it as SKIP, with no fix. The runner gives each other row
+that is not PASS the level of the rule.
 }
 \examples{
 no_capitals <- checkit::rule(

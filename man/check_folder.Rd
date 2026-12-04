@@ -58,7 +58,7 @@ Invisibly, the findings of \code{\link[=folder_findings]{folder_findings()}}.
 \description{
 \code{check_folder()} prints the lines of \code{\link[=folder_report]{folder_report()}}. In a session that
 is not interactive, it quits R with status 1 after a FAIL, so a script
-that calls it fails.
+that calls it fails. A WARN or a SKIP does not quit R.
 }
 \seealso{
 Other runner:

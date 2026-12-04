@@ -1,6 +1,6 @@
 Package: checkit
 Title: Rule Runner and General Rules for Projects
-Version: 2026.12.3
+Version: 2026.12.4
 Authors@R:
     c(
       person(

@@ -10,7 +10,9 @@
 #' named arguments. When `fn` has an argument `set`, `set` is the name of the
 #' rule set of the project. `fn` returns a data.frame with the columns `rule`,
 #' `status`, `path` and `detail`, one row for each finding. Zero rows means
-#' PASS. The runner gives each row that is not PASS the level of the rule.
+#' PASS. A row MAY have the status `"SKIP"`. At the levels `fail` and `warn`,
+#' the runner keeps it as SKIP, with no fix. The runner gives each other row
+#' that is not PASS the level of the rule.
 #'
 #' @param fn The function of the rule, as described above.
 #' @param pass_detail The detail of the PASS line. It is a string, or a

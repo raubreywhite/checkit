@@ -209,7 +209,7 @@ test_that("the report prints the line of the rules, one line for each finding an
   )
   expect_identical(
     attr(lines, "counts"),
-    c(PASS = 5L, WARN = 1L, FAIL = 1L, OFF = 1L)
+    c(PASS = 5L, WARN = 1L, FAIL = 1L, SKIP = 0L, OFF = 1L)
   )
   expect_identical(nrow(attr(lines, "findings")), 8L)
   write_pbn_yml(p$home, "rules:", "  loc_per_file: off", "ignore: [archive/]")
@@ -232,6 +232,92 @@ test_that("check_folder() prints the report, and quits with status 1 after a FAI
   expect_identical(found, run_findings(p))
   write_lines(p$home, "Bad.txt", "x")
   capture.output(do.call(check_folder, pbn_args(p)))
+  expect_identical(quits, 1)
+})
+
+test_that("a SKIP of a rule at the level fail stays SKIP, with no fix", {
+  p <- local_project()
+  write_pbn_yml(p$home, "rules:", "  unknown_path: fail")
+  found <- run_findings(p, skip_rules())
+  skip <- found[found$rule == "unknown_path", ]
+  expect_identical(skip$status, "SKIP")
+  expect_identical(skip$path, "R/ok.R")
+  expect_identical(skip$detail, "R/ok.R: no source to check")
+})
+
+test_that("a SKIP of a rule at the level warn stays SKIP, with no fix", {
+  p <- local_project()
+  found <- run_findings(p, skip_rules())
+  skip <- found[found$rule == "unknown_path", ]
+  expect_identical(skip$status, "SKIP")
+  expect_identical(skip$path, "R/ok.R")
+  expect_identical(skip$detail, "R/ok.R: no source to check")
+})
+
+test_that("allow does not change a SKIP, and an entry that matches only a SKIP warns", {
+  p <- local_project()
+  write_pbn_yml(p$home, "allow:", "  unknown_path: [R/ok.R]")
+  found <- run_findings(p, skip_rules())
+  skip <- found[found$rule == "unknown_path", ]
+  expect_identical(skip$status, "SKIP")
+  expect_identical(skip$detail, "R/ok.R: no source to check")
+  allow <- found[found$rule == "allow", ]
+  expect_identical(allow$status, "WARN")
+  expect_identical(allow$path, "pbn.yml")
+  expect_identical(
+    allow$detail,
+    paste0(
+      "pbn.yml: the entry allow: unknown_path: R/ok.R matches no finding. ",
+      "Fix: remove the entry from pbn.yml."
+    )
+  )
+})
+
+test_that("the count line holds SKIP after FAIL only when a finding is a SKIP", {
+  p <- local_project()
+  write_lines(p$home, "R/Long.R", rep("x <- 1", 3))
+  write_pbn_yml(
+    p$home,
+    "rules:",
+    "  loc_per_file: {limit: 2}",
+    "  cyclomatic_complexity: off"
+  )
+  lines <- run_report(p, skip_rules())
+  expect_identical(
+    lines[length(lines)],
+    "4 PASS, 0 WARN, 2 FAIL, 1 SKIP, 1 OFF"
+  )
+  expect_identical(
+    lines[length(lines) - 1],
+    "SKIP  unknown_path  R/ok.R: no source to check"
+  )
+  expect_identical(
+    attr(lines, "counts"),
+    c(PASS = 4L, WARN = 0L, FAIL = 2L, SKIP = 1L, OFF = 1L)
+  )
+  lines <- run_report(p)
+  expect_identical(lines[length(lines)], "5 PASS, 0 WARN, 2 FAIL, 1 OFF")
+  expect_identical(
+    attr(lines, "counts"),
+    c(PASS = 5L, WARN = 0L, FAIL = 2L, SKIP = 0L, OFF = 1L)
+  )
+})
+
+test_that("check_folder() does not quit after a SKIP when not interactive", {
+  p <- local_project()
+  quits <- numeric(0)
+  local_mocked_bindings(quit_r = function(status) {
+    quits <<- c(quits, status)
+    return(invisible(NULL))
+  })
+  out <- capture.output(
+    found <- do.call(check_folder, pbn_args(p, skip_rules()))
+  )
+  expect_identical(sort(unique(found$status)), c("PASS", "SKIP"))
+  expect_identical(quits, numeric(0))
+  # The same session quits after a FAIL, so it is not interactive.
+  write_lines(p$home, "Bad.txt", "x")
+  capture.output(do.call(check_folder, pbn_args(p, skip_rules())))
   expect_identical(quits, 1)
 })
 
