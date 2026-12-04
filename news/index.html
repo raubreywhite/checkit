@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">checkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,6 +24,7 @@
     <li><a class="external-link dropdown-item" href="https://www.rwhite.no/org/">org — project paths &amp; structure</a></li>
     <li><a class="external-link dropdown-item" href="https://www.rwhite.no/pbn/">pbn — analysis layout</a></li>
     <li><a class="external-link dropdown-item" href="https://www.rwhite.no/plnr/">plnr — plan &amp; fan out analyses</a></li>
+    <li><a class="external-link dropdown-item" href="https://www.rwhite.no/writeit/">writeit — results and blocks for a paper</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="external-link dropdown-item" href="https://www.rwhite.no/">rwhite.no</a></li>
   </ul></li>
@@ -43,6 +44,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2026.12.4" id="checkit-2026124">checkit 2026.12.4<a class="anchor" aria-label="anchor" href="#checkit-2026124"></a></h2>
+<ul><li>A rule MAY report SKIP. At the levels <code>fail</code> and <code>warn</code> the runner keeps it as SKIP, with no fix. The count line holds SKIP only when there is one, and <code><a href="../reference/check_folder.html">check_folder()</a></code> quits only on FAIL.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2026.12.3" id="checkit-2026123">checkit 2026.12.3<a class="anchor" aria-label="anchor" href="#checkit-2026123"></a></h2>
 <ul><li>First version: the package frame.</li>
 <li>
@@ -60,11 +65,12 @@
 <code><a href="../reference/default_scope.html">default_scope()</a></code> gives the files that the general rules read, and is the default <code>scope</code> of <code><a href="../reference/folder_findings.html">folder_findings()</a></code>. It exempts the standard files of an R package, such as <code>NEWS.md</code> and <code>NAMESPACE</code>, from <code>lower_case_names</code>, and a manifest never covers files under <code>.git</code>. The defaults <code>rules = general_rules()</code> and <code>sets</code> (the rule sets of checkit) now work.</li>
 <li>A rule set MAY hold the key <code>packages</code>. The runner gives it to each rule function with the argument <code>packages</code>.</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <a href="https://www.rwhite.no" class="external-link">Richard Aubrey White</a><nav class="rw-family" aria-label="rwhite.no packages"><a class="external-link rw-family-label" href="https://www.rwhite.no/">rwhite.no ↗</a> <a href="https://www.rwhite.no/checkit/">checkit</a> <a href="https://www.rwhite.no/cohort/" class="external-link">cohort</a> <a href="https://www.rwhite.no/org/" class="external-link">org</a> <a href="https://www.rwhite.no/pbn/" class="external-link">pbn</a> <a href="https://www.rwhite.no/plnr/" class="external-link">plnr</a>
+  <a href="https://www.rwhite.no" class="external-link">Richard Aubrey White</a><nav class="rw-family" aria-label="rwhite.no packages"><a class="external-link rw-family-label" href="https://www.rwhite.no/">rwhite.no ↗</a> <a href="https://www.rwhite.no/checkit/">checkit</a> <a href="https://www.rwhite.no/cohort/" class="external-link">cohort</a> <a href="https://www.rwhite.no/org/" class="external-link">org</a> <a href="https://www.rwhite.no/pbn/" class="external-link">pbn</a> <a href="https://www.rwhite.no/plnr/" class="external-link">plnr</a> <a href="https://www.rwhite.no/writeit/" class="external-link">writeit</a>
 </nav></div>
 
 <div class="pkgdown-footer-right">

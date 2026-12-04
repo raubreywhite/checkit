@@ -7,8 +7,9 @@ names the rule, the file and the fix. checkit holds the runner and the
 general rules that apply to any project. Another package MAY add its own
 rules to them.
 
-This version holds the package frame only. The runner and the rules are
-not in it yet.
+This version holds the runner, the rule-set reader,
+[`freeze()`](https://www.rwhite.no/checkit/reference/freeze.md), the
+test helpers and the general rules.
 
 ## Installation
 

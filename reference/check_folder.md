@@ -3,7 +3,7 @@
 `check_folder()` prints the lines of
 [`folder_report()`](https://www.rwhite.no/checkit/reference/folder_report.md).
 In a session that is not interactive, it quits R with status 1 after a
-FAIL, so a script that calls it fails.
+FAIL, so a script that calls it fails. A WARN or a SKIP does not quit R.
 
 ## Usage
 

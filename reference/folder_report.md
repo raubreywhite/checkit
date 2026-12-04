@@ -83,8 +83,10 @@ folder_report(
 
 A character vector of the lines. The attribute `findings` holds the
 findings of
-[`folder_findings()`](https://www.rwhite.no/checkit/reference/folder_findings.md),
-and the attribute `counts` holds the counts of PASS, WARN, FAIL and OFF.
+[`folder_findings()`](https://www.rwhite.no/checkit/reference/folder_findings.md).
+The attribute `counts` is a named integer vector with 5 elements: the
+counts of PASS, WARN, FAIL, SKIP and OFF. The count line holds SKIP,
+after FAIL, only when the count of SKIP is more than 0.
 
 ## See also
 

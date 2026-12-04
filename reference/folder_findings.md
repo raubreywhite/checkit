@@ -84,7 +84,9 @@ folder_findings(
 A data.frame of the findings with the columns `rule`, `status`, `path`
 and `detail`. It has one row for each finding. A rule that runs and
 finds nothing has one PASS row, and a rule that is off has one OFF row.
-The detail of each WARN and FAIL ends with `". Fix: <fix>."`.
+A SKIP row of a rule stays SKIP at the levels `fail` and `warn`, and the
+key `allow` does not change it. The detail of each WARN and FAIL ends
+with `". Fix: <fix>."`. The detail of a SKIP has no fix.
 
 ## Details
 
