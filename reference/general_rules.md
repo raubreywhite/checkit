@@ -74,10 +74,11 @@ order of the registry:
   what such a path holds. Outside git it passes. A rule set SHOULD lock
   it, and its `locked_reason` tells why.
 
-- `loc_per_file`, parameter `limit`: each file of `files$code` has at
-  most `limit` code lines, as
+- `loc_per_file`, parameters `limit` and `except`: each file of
+  `files$code` has at most `limit` code lines, as
   [`org::loc_per_file()`](https://www.rwhite.no/org/reference/loc_per_file.html)
-  counts them. A file that R cannot parse is a FAIL.
+  counts them. A file whose path is in `except` can have more. A file
+  that R cannot parse is a FAIL, also when `except` names it.
 
 - `cyclomatic_complexity`, parameter `limit`: each function that a
   top-level assignment of a file of `files$code` defines scores at most

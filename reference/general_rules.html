@@ -11,7 +11,7 @@ that another package can give its own words."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">checkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.22</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,9 +109,10 @@ with a change to <code>CHANGELOG.md</code>. Outside git it passes.</p></li>
 with <code>gitexclude</code> in its name. <code>holds</code> ends the FAIL detail and tells
 what such a path holds. Outside git it passes. A rule set SHOULD lock
 it, and its <code>locked_reason</code> tells why.</p></li>
-<li><p><code>loc_per_file</code>, parameter <code>limit</code>: each file of <code>files$code</code> has at
-most <code>limit</code> code lines, as <code><a href="https://www.rwhite.no/org/reference/loc_per_file.html" class="external-link">org::loc_per_file()</a></code> counts them. A file
-that R cannot parse is a FAIL.</p></li>
+<li><p><code>loc_per_file</code>, parameters <code>limit</code> and <code>except</code>: each file of <code>files$code</code>
+has at most <code>limit</code> code lines, as <code><a href="https://www.rwhite.no/org/reference/loc_per_file.html" class="external-link">org::loc_per_file()</a></code> counts them. A file
+whose path is in <code>except</code> can have more. A file that R cannot parse is a
+FAIL, also when <code>except</code> names it.</p></li>
 <li><p><code>cyclomatic_complexity</code>, parameter <code>limit</code>: each function that a
 top-level assignment of a file of <code>files$code</code> defines scores at most
 <code>limit</code>, as <code><a href="https://rdrr.io/pkg/cyclocomp/man/cyclocomp.html" class="external-link">cyclocomp::cyclocomp()</a></code> scores it. A function in a <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>

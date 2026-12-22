@@ -1,5 +1,17 @@
 # Changelog
 
+## checkit 2026.12.22
+
+- `loc_per_file` takes the new parameter `except`, the paths of the
+  files that can have more than `limit` code lines. A file of `except`
+  that R cannot parse still fails.
+- The rule set `checkit_2026_12_22` replaces `checkit_2026_12_03`. It
+  has `except: []` for `loc_per_file`, so `checkit.yml` can set the
+  parameter.
+- Removed: the rule set `checkit_2026_12_03`. A `checkit.yml` that
+  extends it stops, and the message names the sets that are there. Write
+  `extends: checkit_2026_12_22`.
+
 ## checkit 2026.12.5
 
 - A sequence or a scalar in the key `rules` of the config file replaces
