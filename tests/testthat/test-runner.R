@@ -344,8 +344,8 @@ test_that("checkit_messages() gives the five texts of checkit", {
 
 test_that("set_date() and set_is_from() read the date of a set with the set pattern", {
   expect_identical(
-    set_date("checkit_2026_12_03", default_set_pattern),
-    as.Date("2026-12-03")
+    set_date("checkit_2026_12_22", default_set_pattern),
+    as.Date("2026-12-22")
   )
   expect_true(set_is_from(
     "house_2026_11_19",

@@ -4,9 +4,13 @@
 
 # The rule loc_per_file: a FAIL for each file of files$code, in the order of
 # files$code, with more than `limit` code lines as org::loc_per_file() counts
-# them, and for each file that R cannot parse.
-rule_loc_per_file <- function(path, files, limit) {
+# them, and for each file that R cannot parse. A path of `except` can have any
+# number of lines, and it still fails when R cannot parse it, because the other
+# rules leave that to this rule. `except` has no default value, because an argument
+# with one is a text argument of general_rules().
+rule_loc_per_file <- function(path, files, limit, except) {
   rule <- "loc_per_file"
+  except <- if (missing(except)) character(0) else unlist(except)
   out <- list()
   for (f in files$code) {
     n <- tryCatch(
@@ -20,7 +24,7 @@ rule_loc_per_file <- function(path, files, limit) {
         f,
         paste0(f, ": R cannot parse it")
       )
-    } else if (n > limit) {
+    } else if (n > limit && !f %in% except) {
       out[[f]] <- finding_rows(
         rule,
         "FAIL",
@@ -145,6 +149,30 @@ check_limit_count <- function(entry, name, config) {
       entry$limit,
       paste0(config, ": rules: ", name)
     )
+  }
+  return(entry)
+}
+
+# The check of the parameters of loc_per_file: limit as in check_limit_count(), and
+# except, a sequence of paths. A path that is no string stops, because it would
+# match no file.
+check_loc_params <- function(entry, name, config) {
+  entry <- check_limit_count(entry, name, config)
+  if ("except" %in% names(entry)) {
+    paths <- entry$except
+    ok <- (is.character(paths) || is.list(paths)) &&
+      is.null(names(paths)) &&
+      all(vapply(paths, is_one_string, logical(1)))
+    if (!ok) {
+      stop(
+        config,
+        ": rules: ",
+        name,
+        ": except MUST be a sequence of paths, such as [R/long.R].",
+        call. = FALSE
+      )
+    }
+    entry$except <- as.character(unlist(paths))
   }
   return(entry)
 }

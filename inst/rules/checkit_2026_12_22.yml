@@ -1,9 +1,7 @@
-# The rule set checkit_2026_12_03 of checkit::check_folder(). It holds the
+# The rule set checkit_2026_12_22 of checkit::check_folder(). It holds the
 # 12 general rules of checkit::general_rules().
 #
-# checkit never changes this file. A change to the rules is a new file
-# beside it, with the date of the change in its name. A project names its
-# set in checkit.yml, so a new version of checkit does not change its rules.
+# A project names this set in checkit.yml.
 #
 # Each rule has a level:
 #   fail  a finding fails, and check_folder() quits R with status 1.
@@ -16,7 +14,7 @@
 # ?general_rules gives the details of each rule.
 
 # The packages that this set needs, each with its minimum version.
-packages: {checkit: 2026.12.3}
+packages: {checkit: 2026.12.22}
 
 # Each package of packages is installed at its minimum version or newer.
 rule_set_pinned: fail
@@ -36,10 +34,12 @@ gitexclude_not_tracked:
   level: fail
   locked: true
 
-# No .R file has more than `limit` code lines.
+# No .R file has more than `limit` code lines. except: the paths of the files that
+# can have more.
 loc_per_file:
   level: fail
   limit: 1000
+  except: []
 
 # No function scores above `limit` in cyclocomp::cyclocomp().
 cyclomatic_complexity:

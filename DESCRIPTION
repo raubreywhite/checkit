@@ -1,6 +1,6 @@
 Package: checkit
 Title: Rule Runner and General Rules for Projects
-Version: 2026.12.5
+Version: 2026.12.22
 Authors@R:
     c(
       person(
@@ -13,9 +13,8 @@ Authors@R:
     )
 Description: Runs a set of rules against the files of a project folder and
     reports each finding with its fix. A project names a dated rule set in
-    its configuration file, and a rule set never changes after release.
-    Other packages add their own rules to the general rules of this
-    package.
+    its configuration file. Other packages add their own rules to the
+    general rules of this package.
 License: MIT + file LICENSE
 URL: https://www.rwhite.no/checkit/, https://github.com/raubreywhite/checkit
 BugReports: https://github.com/raubreywhite/checkit/issues

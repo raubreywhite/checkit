@@ -101,3 +101,58 @@ test_that("loc_per_file and cyclomatic_complexity check the parameter limit", {
     )
   )
 })
+
+test_that("loc_per_file passes a longer file that except names, and no other file", {
+  long <- paste0("a", 1:6, " <- 1")
+  home <- general_project(list(six.R = long, seven.R = c(long, "a7 <- 1")))
+  # The set gives except, as a rule set of a project does.
+  sets <- file.path(home, "sets", "checkit_2026_01_01.yml")
+  writeLines(sub("^  limit: 5$", "  limit: 5\n  except: []", general_set), sets)
+  failed <- function(lines = character(0)) {
+    write_checkit_yml(home, lines)
+    found <- general_findings(home)
+    return(found$path[found$rule == "loc_per_file" & found$status == "FAIL"])
+  }
+  expect_setequal(failed(), c("R/six.R", "R/seven.R"))
+  except <- function(value) {
+    return(c("rules:", "  loc_per_file:", paste0("    except: ", value)))
+  }
+  expect_identical(failed(except("[R/six.R]")), "R/seven.R")
+  # Only the whole path counts.
+  expect_setequal(failed(except("[six.R, R]")), c("R/six.R", "R/seven.R"))
+  expect_identical(failed(except("[R/six.R, R/seven.R]")), character(0))
+  expect_rule_green("loc_per_file", general_findings(home))
+  expect_identical(
+    rule_lines(general_findings(home), "loc_per_file"),
+    "PASS  no .R file has more than 5 code lines, other than R/six.R, R/seven.R"
+  )
+})
+
+test_that("loc_per_file fails a file of except that R cannot parse", {
+  home <- general_project(list(bad.R = "x <- ("))
+  found <- general_rules()$loc_per_file$fn(
+    home,
+    list(code = "R/bad.R"),
+    limit = 5,
+    except = "R/bad.R"
+  )
+  expect_identical(found$detail, "R/bad.R: R cannot parse it")
+})
+
+test_that("loc_per_file stops on an except that is no sequence of paths, and general_rules() takes no text except", {
+  for (bad in list(1, list("R/a.R", 2), c(a = "R/a.R"), list(NA_character_))) {
+    expect_error(
+      check_loc_params(list(except = bad), "loc_per_file", "checkit.yml"),
+      "^checkit.yml: rules: loc_per_file: except MUST be a sequence of paths"
+    )
+  }
+  expect_identical(
+    check_loc_params(list(except = list()), "loc_per_file", "x")$except,
+    character(0)
+  )
+  expect_error(
+    general_rules(list(loc_per_file = list(except = "R/a.R"))),
+    "texts: loc_per_file MUST be a named list of",
+    fixed = TRUE
+  )
+})

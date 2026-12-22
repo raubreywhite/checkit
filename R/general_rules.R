@@ -28,9 +28,10 @@
 #'   with `gitexclude` in its name. `holds` ends the FAIL detail and tells
 #'   what such a path holds. Outside git it passes. A rule set SHOULD lock
 #'   it, and its `locked_reason` tells why.
-#' - `loc_per_file`, parameter `limit`: each file of `files$code` has at
-#'   most `limit` code lines, as `org::loc_per_file()` counts them. A file
-#'   that R cannot parse is a FAIL.
+#' - `loc_per_file`, parameters `limit` and `except`: each file of `files$code`
+#'   has at most `limit` code lines, as `org::loc_per_file()` counts them. A file
+#'   whose path is in `except` can have more. A file that R cannot parse is a
+#'   FAIL, also when `except` names it.
 #' - `cyclomatic_complexity`, parameter `limit`: each function that a
 #'   top-level assignment of a file of `files$code` defines scores at most
 #'   `limit`, as `cyclocomp::cyclocomp()` scores it. A function in a `list()`
@@ -144,11 +145,17 @@ code_rules <- function() {
         return(paste0(
           "no .R file has more than ",
           entry$limit,
-          " code lines"
+          " code lines",
+          if (length(entry$except) > 0) {
+            paste0(
+              ", other than ",
+              paste(unlist(entry$except), collapse = ", ")
+            )
+          }
         ))
       },
       "split the file into smaller files",
-      check_params = check_limit_count
+      check_params = check_loc_params
     ),
     cyclomatic_complexity = rule(
       rule_cyclomatic_complexity,

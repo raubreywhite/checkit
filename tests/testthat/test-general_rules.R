@@ -95,9 +95,9 @@ test_that("texts stops on a name that is not a rule or not a text", {
   )
 })
 
-test_that("check_folder() on a project of checkit_2026_12_03 prints each of the 12 rules", {
+test_that("check_folder() on a project of checkit_2026_12_22 prints each of the 12 rules", {
   home <- withr::local_tempdir()
-  writeLines("extends: checkit_2026_12_03", file.path(home, "checkit.yml"))
+  writeLines("extends: checkit_2026_12_22", file.path(home, "checkit.yml"))
   dir.create(file.path(home, "R"))
   writeLines("x <- 1", file.path(home, "R", "ok.R"))
   writeLines("Sys.getenv(\"A\")", file.path(home, "R", "Env.R"))
@@ -118,7 +118,7 @@ test_that("check_folder() on a project of checkit_2026_12_03 prints each of the 
   }
   expect_identical(
     out[1],
-    "Rules: checkit_2026_12_03, 0 overrides, 0 allowed paths (checkit.yml)"
+    "Rules: checkit_2026_12_22, 0 overrides, 0 allowed paths (checkit.yml)"
   )
   expect_identical(
     found$status[
@@ -132,4 +132,20 @@ test_that("check_folder() on a project of checkit_2026_12_03 prints each of the 
   )
   expect_identical(utils::tail(out, 1), "10 PASS, 0 WARN, 2 FAIL, 0 OFF")
   expect_identical(quit_status, if (interactive()) NULL else 1)
+})
+
+test_that("checkit has one rule set, checkit_2026_12_22, with each rule and an empty except", {
+  sets <- system.file("rules", package = "checkit")
+  expect_identical(list.files(sets), "checkit_2026_12_22.yml")
+  set <- yaml::read_yaml(file.path(sets, "checkit_2026_12_22.yml"))
+  expect_identical(set$loc_per_file$except, list())
+  expect_setequal(names(set), c("packages", names(general_rules())))
+  expect_identical(set$packages, list(checkit = "2026.12.22"))
+  home <- withr::local_tempdir()
+  writeLines("extends: checkit_2026_12_03", file.path(home, "checkit.yml"))
+  expect_error(
+    folder_findings(home),
+    "The sets are: checkit_2026_12_22.",
+    fixed = TRUE
+  )
 })
