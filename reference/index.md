@@ -1,5 +1,14 @@
 # Package index
 
+## Check an R package
+
+- [`check_package()`](https://www.rwhite.no/checkit/reference/check_package.md)
+  : Check the source of an R package
+- [`loc_per_file()`](https://www.rwhite.no/checkit/reference/loc_per_file.md)
+  : Count the code lines in R files
+- [`words_per_file()`](https://www.rwhite.no/checkit/reference/words_per_file.md)
+  : Count the authored words in text files
+
 ## Run the rules
 
 - [`check_folder()`](https://www.rwhite.no/checkit/reference/check_folder.md)

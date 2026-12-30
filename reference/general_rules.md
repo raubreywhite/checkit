@@ -76,7 +76,7 @@ order of the registry:
 
 - `loc_per_file`, parameters `limit` and `except`: each file of
   `files$code` has at most `limit` code lines, as
-  [`org::loc_per_file()`](https://www.rwhite.no/org/reference/loc_per_file.html)
+  [`loc_per_file()`](https://www.rwhite.no/checkit/reference/loc_per_file.md)
   counts them. A file whose path is in `except` can have more. A file
   that R cannot parse is a FAIL, also when `except` names it.
 
