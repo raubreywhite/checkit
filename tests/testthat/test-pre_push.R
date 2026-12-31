@@ -205,3 +205,62 @@ test_that("a forced push back to an older version stops", {
   expect_false(out$status == 0)
   expect_match(out$out, "is not higher than 2026.8.7", all = FALSE)
 })
+
+test_that("the hook certifies by itself only when git config says so", {
+  repo <- fake_repository()
+  run <- file.path(dirname(repo$bin), "run.R")
+  code <- readLines(run)
+  # The hook gets this function in place of certify_push().
+  stand_in <- function(body) {
+    writeLines(
+      c(
+        code[1],
+        sprintf(
+          "assignInNamespace('certify_push', function(path) { %s }, 'checkit')",
+          body
+        ),
+        code[-1]
+      ),
+      run
+    )
+  }
+  note <- function() {
+    git_in(repo$remote, "notes", "--ref=checkit", "show", "main")$status == 0
+  }
+
+  stand_in("stop('It ran.')")
+  expect_identical(git_in(repo$home, "push", "origin", "main")$status, 0)
+
+  git_in(repo$home, "config", "checkit.certify", "true")
+  last <- head_of(repo$remote, "main")
+  commit_all(repo$home)
+  out <- git_in(repo$home, "push", "origin", "main")
+  expect_false(out$status == 0)
+  expect_match(out$out, "did not pass", all = FALSE)
+  expect_identical(head_of(repo$remote, "main"), last)
+
+  # Status 3 means that this computer cannot certify.
+  stand_in("quit(status = 3)")
+  expect_identical(git_in(repo$home, "push", "origin", "main")$status, 0)
+  expect_false(note())
+
+  stand_in(
+    "system2('git', c('-C', shQuote(path), 'notes', '--ref=checkit', 'add', '-m', 'x'))"
+  )
+  commit_all(repo$home)
+  expect_identical(git_in(repo$home, "push", "origin", "main")$status, 0)
+  expect_true(note())
+
+  # certify() took another commit, so no note goes out for this one.
+  stand_in("NULL")
+  commit_all(repo$home)
+  expect_identical(git_in(repo$home, "push", "origin", "main")$status, 0)
+  expect_false(note())
+
+  # A branch that is not checked out.
+  stand_in("stop('It ran.')")
+  git_in(repo$home, "checkout", "--quiet", "-b", "other")
+  commit_all(repo$home)
+  git_in(repo$home, "checkout", "--quiet", "main")
+  expect_identical(git_in(repo$home, "push", "origin", "other")$status, 0)
+})

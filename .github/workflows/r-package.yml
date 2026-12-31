@@ -207,6 +207,9 @@ jobs:
       # on CRAN, and every opt-in test a package gates behind it never runs.
       # batchit's seam tests are the measured case.
       NOT_CRAN: "true"
+      # The runner has 4 cores. testthat uses 2 without this, and only in a
+      # package with Config/testthat/parallel: true.
+      TESTTHAT_CPUS: "4"
 
     steps:
       - uses: actions/checkout@v4

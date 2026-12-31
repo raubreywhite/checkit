@@ -64,6 +64,13 @@ Rscript -e 'checkit::certify()'
 git push
 }\if{html}{\out{</div>}}
 
+With \verb{git config --global checkit.certify true}, the hook calls \code{certify()}
+itself for the commit that is checked out. A failed check stops the push. When
+the computer cannot certify, for example without a system package, the push
+continues and GitHub runs every check. GitHub closes a push over SSH when
+nothing comes for 6 minutes, so add \verb{ServerAliveInterval 30} for the host
+github.com to \verb{~/.ssh/config}.
+
 The hook pushes the note with the commit. GitHub then skips \code{R-CMD-check}. It
 always runs \code{static-checks}, with the version check, and it builds the
 website. It skips \code{R-CMD-check} only when all of these are true:

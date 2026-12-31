@@ -7,6 +7,9 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cat > "$work/refs"
 repo=$(git rev-parse --absolute-git-dir)
+top=$(git rev-parse --show-toplevel)
+head=$(git rev-parse HEAD)
+auto=$(git config --type=bool checkit.certify)
 
 # A shared hook folder (core.hooksPath) hides the hook of the repository itself.
 own=$(git rev-parse --path-format=absolute --git-common-dir)/hooks/pre-push
@@ -42,7 +45,9 @@ certified=
 while read -r _ sha ref base; do
   commit=$(git --git-dir="$repo" rev-parse --quiet --verify "$sha^{commit}" 2> /dev/null) || continue
   git --git-dir="$repo" grep -qE "$shared" "$commit" -- .github/workflows || continue
+  has_note=
   if git --git-dir="$repo" notes --ref=checkit show "$commit" > /dev/null 2>&1; then
+    has_note=1
     certified=1
   fi
   if [ -z "$is_ready" ]; then
@@ -64,6 +69,21 @@ while read -r _ sha ref base; do
   if ! run_r 'a <- commandArgs(TRUE); checkit:::check_commit(a[1], a[2], a[3], a[4])' "$repo" "$commit" "$base" "$main"; then
     echo "The push stopped, because ${commit:0:7} has findings. Repair them and commit."
     exit 1
+  fi
+  if [ "$auto" = true ] && [ -z "$has_note" ] && [ "$commit" = "$head" ] && [[ $ref == refs/heads/* ]]; then
+    echo "checkit: ${commit:0:7} gets the full check now. git push --no-verify pushes without it."
+    run_r 'if (!exists("certify_push", asNamespace("checkit"))) quit(status = 3)
+      checkit:::certify_push(commandArgs(TRUE))' "$top"
+    case $? in
+      # Another commit can be checked out by now. Then this one has no note, and
+      # GitHub checks it.
+      0) git --git-dir="$repo" notes --ref=checkit show "$commit" > /dev/null 2>&1 && certified=1 ;;
+      3) ;;
+      *)
+        echo "The push stopped, because ${commit:0:7} did not pass."
+        exit 1
+        ;;
+    esac
   fi
 done < "$work/refs" >&2
 

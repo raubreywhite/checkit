@@ -1,6 +1,6 @@
 Package: checkit
 Title: Rule Runner and General Rules for Projects
-Version: 2027.1.1
+Version: 2027.1.2
 Authors@R:
     c(
       person(
@@ -26,6 +26,7 @@ Config/Needs/website: raubreywhite/rwtemplate
 Depends: R (>= 4.1.0)
 Imports:
     cyclocomp,
+    parallel,
     stats,
     tools,
     utils,

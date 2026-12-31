@@ -1,3 +1,8 @@
+# checkit 2027.1.2
+
+- With `git config --global checkit.certify true`, the hook `pre-push` calls `certify()` for the commit that is checked out. A failed check stops the push. A computer that cannot certify pushes as before, and GitHub runs every check.
+- The shared workflow and `certify()` run the tests on more cores, 4 on GitHub and up to 8 on your computer. This has an effect only in a package with `Config/testthat/parallel: true`.
+
 # checkit 2027.1.1
 
 - `certify()` is new. It runs `check_package()` and `R CMD check` on the last commit, and writes a git note when all pass. GitHub then skips `R CMD check` for that commit. `?certify` tells how to use it.

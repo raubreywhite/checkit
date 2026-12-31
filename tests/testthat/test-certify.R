@@ -262,3 +262,37 @@ test_that("GitHub does not accept a note that a rebase copied", {
   expect_identical(git_in(home, "push", "origin", "work")$status, 0)
   expect_false(is_certified(repo, new))
 })
+
+test_that("the hook tells an unfit computer from a failed check", {
+  status <- NULL
+  latest <- checkit_sha
+  local_mocked_bindings(
+    checkit_revision = function() return(checkit_sha),
+    git = function(...) return(paste0(latest, "\tHEAD")),
+    quit_r = function(x) status <<- x,
+    certify = function(path) stop("R CMD check failed, so there is no note.")
+  )
+  expect_error(certify_push("."), "R CMD check failed")
+  expect_null(status)
+
+  latest <- strrep("b", 40)
+  expect_message(certify_push("."), "not the checkit on GitHub")
+  expect_identical(status, 3)
+
+  status <- NULL
+  local_mocked_bindings(git = function(...) stop("No connection"))
+  expect_message(certify_push("."), "GitHub did not answer")
+  expect_identical(status, 3)
+
+  status <- NULL
+  local_mocked_bindings(
+    git = function(...) return(checkit_sha),
+    certify = function(path) {
+      return(suppressWarnings(stop_without_system_packages(
+        "no-such-package-x"
+      )))
+    }
+  )
+  expect_message(certify_push("."), "Install the system package")
+  expect_identical(status, 3)
+})

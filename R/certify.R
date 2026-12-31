@@ -51,6 +51,13 @@
 #' git push
 #' ```
 #'
+#' With `git config --global checkit.certify true`, the hook calls `certify()`
+#' itself for the commit that is checked out. A failed check stops the push. When
+#' the computer cannot certify, for example without a system package, the push
+#' continues and GitHub runs every check. GitHub closes a push over SSH when
+#' nothing comes for 6 minutes, so add `ServerAliveInterval 30` for the host
+#' github.com to `~/.ssh/config`.
+#'
 #' The hook pushes the note with the commit. GitHub then skips `R-CMD-check`. It
 #' always runs `static-checks`, with the version check, and it builds the
 #' website. It skips `R-CMD-check` only when all of these are true:
@@ -128,14 +135,50 @@ certify <- function(path = ".", strict_numbers = FALSE) {
   return(invisible(sha))
 }
 
+# certify() for the pre-push hook. When this computer cannot do it, R ends with
+# status 3, and the push continues without a note. A failed check is an error.
+certify_push <- function(path) {
+  problem <- tryCatch(
+    {
+      stop_with_old_checkit()
+      certify(path)
+      NULL
+    },
+    checkit_cannot_certify = conditionMessage
+  )
+  if (!is.null(problem)) {
+    message(problem, "\nSo there is no note. GitHub checks this push.")
+    quit_r(3)
+  }
+  return(invisible(NULL))
+}
+
+# GitHub accepts a note of the checkit that the workflow uses only.
+stop_with_old_checkit <- function() {
+  revision <- checkit_revision()
+  url <- "https://github.com/raubreywhite/checkit"
+  latest <- tryCatch(git("ls-remote", url, "HEAD"), error = conditionMessage)
+  if (!any(startsWith(latest, revision))) {
+    cannot_certify(
+      "This is not the checkit on GitHub, or GitHub did not answer. ",
+      "Install it with pak::pak(\"raubreywhite/checkit\")."
+    )
+  }
+  return(invisible(NULL))
+}
+
+# An error about this computer, not about the package.
+cannot_certify <- function(...) {
+  stop(errorCondition(paste0(...), class = "checkit_cannot_certify"))
+}
+
 # The commit of the installed checkit. pak writes it in the DESCRIPTION.
 checkit_revision <- function() {
   sha <- utils::packageDescription("checkit")[["RemoteSha"]]
   if (!grepl("^[0-9a-f]{40}$", paste0("", sha))) {
-    stop(
+    cannot_certify(
       "The note must name the commit of checkit, and this copy has none. ",
-      "Install it with pak::pak(\"raubreywhite/checkit\").",
-      call. = FALSE
+      "Install it with pak::pak(\"raubreywhite/checkit\")."
     )
   }
   return(sha)
@@ -153,7 +196,7 @@ stop_without_system_packages <- function(packages) {
       stderr = FALSE
     )
     if (status != 0) {
-      stop("Install the system package ", package, ".", call. = FALSE)
+      cannot_certify("Install the system package ", package, ".")
     }
   }
   return(invisible(NULL))
@@ -195,7 +238,15 @@ install_dependencies <- function(dir, lib, repos, extra) {
     "any::rcmdcheck",
     refs[nzchar(refs) & !is.na(refs)]
   ))
-  pak::pak(refs, lib = lib, ask = FALSE, dependencies = TRUE)
+  tryCatch(
+    pak::pak(refs, lib = lib, ask = FALSE, dependencies = TRUE),
+    error = function(e) {
+      return(cannot_certify(
+        "The dependencies did not install: ",
+        conditionMessage(e)
+      ))
+    }
+  )
   return(invisible(lib))
 }
 
@@ -249,6 +300,7 @@ run_r_cmd_check <- function(
     R_KEEP_PKG_SOURCE = "yes",
     NOT_CRAN = "true",
     CI = "true",
+    TESTTHAT_CPUS = min(8L, parallel::detectCores(), na.rm = TRUE),
     "_R_CHECK_FORCE_SUGGESTS_" = "false",
     "_R_CHECK_CRAN_INCOMING_" = "false",
     env
