@@ -59,7 +59,7 @@ with \code{gitexclude} in its name. \code{holds} ends the FAIL detail and tells
 what such a path holds. Outside git it passes. A rule set SHOULD lock
 it, and its \code{locked_reason} tells why.
 \item \code{loc_per_file}, parameters \code{limit} and \code{except}: each file of \code{files$code}
-has at most \code{limit} code lines, as \code{org::loc_per_file()} counts them. A file
+has at most \code{limit} code lines, as \code{\link[=loc_per_file]{loc_per_file()}} counts them. A file
 whose path is in \code{except} can have more. A file that R cannot parse is a
 FAIL, also when \code{except} names it.
 \item \code{cyclomatic_complexity}, parameter \code{limit}: each function that a

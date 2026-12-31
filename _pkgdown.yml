@@ -27,6 +27,11 @@ authors:
     href: "https://www.rwhite.no"
 
 reference:
+  - title: "Check an R package"
+    contents:
+      - check_package
+      - loc_per_file
+      - words_per_file
   - title: "Run the rules"
     contents:
       - check_folder

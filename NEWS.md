@@ -1,3 +1,8 @@
+# checkit 2026.12.31
+
+- `check_package()` is new. It runs the static checks of an R package: code lines, words in articles, code style, documented functions and the pkgdown configuration. It reports every finding of every check, and `Rscript -e 'checkit::check_package()'` exits with status 1 when there is one.
+- `loc_per_file()` and `words_per_file()` moved here from org, with the same results. checkit no longer needs org.
+
 # checkit 2026.12.22
 
 - `loc_per_file` takes the new parameter `except`, the paths of the files that can have more than `limit` code lines. A file of `except` that R cannot parse still fails.

@@ -3,7 +3,7 @@
 # runs no code of it.
 
 # The rule loc_per_file: a FAIL for each file of files$code, in the order of
-# files$code, with more than `limit` code lines as org::loc_per_file() counts
+# files$code, with more than `limit` code lines as loc_per_file() counts
 # them, and for each file that R cannot parse. A path of `except` can have any
 # number of lines, and it still fails when R cannot parse it, because the other
 # rules leave that to this rule. `except` has no default value, because an argument
@@ -14,7 +14,7 @@ rule_loc_per_file <- function(path, files, limit, except) {
   out <- list()
   for (f in files$code) {
     n <- tryCatch(
-      org::loc_per_file(file.path(path, f)),
+      loc_per_file(file.path(path, f)),
       error = function(e) return(NA_integer_)
     )
     if (is.na(n)) {

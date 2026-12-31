@@ -1,6 +1,6 @@
 Package: checkit
 Title: Rule Runner and General Rules for Projects
-Version: 2026.12.22
+Version: 2026.12.31
 Authors@R:
     c(
       person(
@@ -14,7 +14,9 @@ Authors@R:
 Description: Runs a set of rules against the files of a project folder and
     reports each finding with its fix. A project names a dated rule set in
     its configuration file. Other packages add their own rules to the
-    general rules of this package.
+    general rules of this package. Also holds the static checks of an R
+    package: code lines, words in articles, code style, documented functions
+    and the website configuration.
 License: MIT + file LICENSE
 URL: https://www.rwhite.no/checkit/, https://github.com/raubreywhite/checkit
 BugReports: https://github.com/raubreywhite/checkit/issues
@@ -23,16 +25,18 @@ Config/Needs/website: raubreywhite/rwtemplate
 Depends: R (>= 4.1.0)
 Imports:
     cyclocomp,
-    org (>= 2026.12.01),
     stats,
     tools,
     utils,
+    withr,
     yaml
 Suggests:
+    lintr,
+    pak,
+    pkgdown,
     testthat (>= 3.0.0),
-    withr
-Remotes:
-    raubreywhite/org
+    xml2
+SystemRequirements: pandoc (https://pandoc.org)
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.1
