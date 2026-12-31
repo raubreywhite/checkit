@@ -13,7 +13,8 @@ check_package(
   lint_allowlist = character(),
   undesirable_functions = character(),
   lintr_version = "3.4.0",
-  cyclocomp_version = "1.1.2"
+  cyclocomp_version = "1.1.2",
+  base = NULL
 )
 }
 \arguments{
@@ -39,6 +40,9 @@ addition to the shared list. Write each one as
 
 \item{lintr_version, cyclocomp_version}{The exact versions of lintr and
 cyclocomp. Another version can give other lints, so it is a finding.}
+
+\item{base}{The commit to compare the version with. The default is the default
+branch of the remote \code{origin}.}
 }
 \value{
 A data.frame with one row per finding, invisibly. The column \code{check}
@@ -62,6 +66,14 @@ run. These are the checks:
 \itemize{
 \item \strong{Code files}: the package has a code file. A code file is a file in \verb{R/},
 \verb{R/unix/} or \verb{R/windows/} with the extension \code{.R}, \code{.r}, \code{.S}, \code{.s} or \code{.q}.
+\item \strong{Version}: when a file of the built package differs from \code{base}, the
+version is higher than that of \code{base}. The version is a date, \code{YYYY.M.D} or
+\code{YY.M.D}, in the form that \code{base} has. The first heading of \code{NEWS.md} names
+it. When you give \code{base}, the date is at most today in Norway, or one day
+after the version of \code{base} when that is later. This limit is not for a
+merge, because the other branch can be further ahead. A change to files in \code{.Rbuildignore} needs no new
+version. A \code{base} that git cannot read is a finding.
+Without \code{base} and without a remote, the check does nothing.
 \item \strong{Code lines}: no code file holds more than \code{max_loc} code lines.
 \item \strong{Words}: no article holds more than 2500 words or a table cell of more
 than 30 words, as \code{\link[=words_per_file]{words_per_file()}} counts them. An article is an \code{.Rmd}
@@ -107,5 +119,8 @@ checkit::check_package("path/to/package")
 }
 \seealso{
 \code{\link[=check_folder]{check_folder()}}, which checks a project folder.
+
+Other package checks:
+\code{\link[=certify]{certify()}}
 }
 \concept{package checks}

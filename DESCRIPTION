@@ -1,6 +1,6 @@
 Package: checkit
 Title: Rule Runner and General Rules for Projects
-Version: 2026.12.31
+Version: 2027.1.1
 Authors@R:
     c(
       person(
@@ -16,7 +16,8 @@ Description: Runs a set of rules against the files of a project folder and
     its configuration file. Other packages add their own rules to the
     general rules of this package. Also holds the static checks of an R
     package: code lines, words in articles, code style, documented functions
-    and the website configuration.
+    and the website configuration. It can record on a commit that every
+    check passed, so that GitHub can skip R CMD check.
 License: MIT + file LICENSE
 URL: https://www.rwhite.no/checkit/, https://github.com/raubreywhite/checkit
 BugReports: https://github.com/raubreywhite/checkit/issues

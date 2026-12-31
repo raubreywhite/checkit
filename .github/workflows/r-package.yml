@@ -1,0 +1,464 @@
+# The checks and the website of an R package. The templates pptemplate
+# and rwtemplate call this workflow, and each package calls its template.
+on:
+  workflow_call:
+    inputs:
+      max-loc:
+        description: >
+          The maximum number of code lines one code file may hold. A code
+          file is one R collates: .R, .r, .S, .s or .q, in R/, R/unix/ or
+          R/windows/.
+        type: number
+        default: 1000
+      loc-allowlist:
+        description: >
+          Repo-relative paths the limit does not apply to, one per line.
+          Every entry MUST name a code file the gate checks, so one in R/,
+          R/unix/ or R/windows/.
+        type: string
+        default: ""
+      word-limits:
+        description: >
+          Word limits for text files that are not articles, such as document
+          templates, one per line. Write each one as <path>: <words>, for
+          example inst/templates/report.md: 900. Every entry MUST name an
+          existing file, once. An entry for an article is an error, because
+          the limits of an article are fixed: 2500 words, and 30 words in a
+          table cell.
+        type: string
+        default: ""
+      max-cyclocomp:
+        description: >
+          The maximum cyclomatic complexity one function may hold. 15 is
+          lintr's own default. An R6 class is scored one method at a time.
+        type: number
+        default: 15
+      lint-allowlist:
+        description: >
+          Lints this gate does not apply, one per line. Write each one as
+          <repo-relative path>:<linter name>, for example R/plan.R:seq_linter.
+          Every entry MUST name a code file the gate checks, and MUST suppress
+          at least one lint, so an entry cannot outlive its reason.
+        type: string
+        default: ""
+      lintr-version:
+        description: >
+          The exact lintr version the gate installs. A lintr release changes
+          what the linters flag, so the gate pins it and asserts it.
+        type: string
+        default: "3.4.0"
+      cyclocomp-version:
+        description: The exact cyclocomp version the gate installs.
+        type: string
+        default: "1.1.2"
+      extra-packages:
+        description: Extra packages for setup-r-dependencies to install before R CMD check.
+        type: string
+        default: any::rcmdcheck
+      system-packages:
+        description: >
+          Ubuntu packages to install before R CMD check, separated by spaces,
+          for example libreoffice-writer poppler-utils.
+        type: string
+        default: ""
+      cran:
+        description: >
+          The CRAN mirror to build against. The empty default leaves the
+          repository that setup-r picks.
+        type: string
+        default: ""
+      cran-snapshot:
+        description: >
+          A Posit Package Manager snapshot date in the form YYYY-MM-DD. Each
+          job reads VERSION_CODENAME from /etc/os-release on its runner and
+          builds the URL
+          https://packagemanager.posit.co/cran/__linux__/<codename>/<date>.
+          The empty default sets no snapshot. A non-empty value turns off
+          use-public-rspm. The job stops with an error when cran is also set,
+          or when the value is not a YYYY-MM-DD date.
+        type: string
+        default: ""
+      use-public-rspm:
+        description: >
+          Use the public Posit package manager. It takes precedence over cran,
+          so a non-empty cran turns it off.
+        type: boolean
+        default: true
+
+name: R package
+
+jobs:
+  # This job always runs. The note of checkit::certify() skips R-CMD-check only.
+  static-checks:
+    outputs:
+      certified: ${{ steps.note.outputs.certified }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      # The version check compares with an earlier commit.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # certify() writes these four lines. A combined note has more, so it is not
+      # a certificate.
+      - name: Read the note of the pushed commit
+        id: note
+        if: github.event_name == 'push' && github.actor == 'raubreywhite'
+        env:
+          CHECKIT_SHA: ${{ job.workflow_sha }}
+        run: |
+          git fetch --quiet origin +refs/notes/checkit:refs/notes/checkit || true
+          note=$(git notes --ref=checkit show "$GITHUB_SHA" 2>/dev/null || true)
+          want=$(printf 'commit: %s\ncheckit: %s' "$GITHUB_SHA" "$CHECKIT_SHA")
+          if [ "$(head -n 2 <<< "$note")" = "$want" ] && [ "$(wc -l <<< "$note")" -eq 4 ]; then
+            echo "certified=true" >> "$GITHUB_OUTPUT"
+            printf 'checkit::certify() checked this commit:\n\n%s\n' "$note" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "This commit has no note of checkit $CHECKIT_SHA, so R CMD check runs."
+          fi
+
+      # Pinned, not release. This gate must not change its answer because R
+      # released a new version.
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.6.1'
+          use-public-rspm: true
+
+      # The word check reads each article with pandoc. The version is pinned, so
+      # that a new pandoc cannot change a count.
+      - uses: r-lib/actions/setup-pandoc@v2
+        with:
+          pandoc-version: '3.7.0.2'
+
+      # checkit comes from the commit of this workflow file, so the rules and
+      # the workflow cannot differ.
+      - name: Install checkit and the lint tools
+        env:
+          CHECKIT_SHA: ${{ job.workflow_sha }}
+          LINTR_VERSION: ${{ inputs.lintr-version }}
+          CYCLOCOMP_VERSION: ${{ inputs.cyclocomp-version }}
+        shell: Rscript {0}
+        run: |
+          sha <- Sys.getenv("CHECKIT_SHA")
+          if (!grepl("^[0-9a-f]{40}$", sha)) {
+            stop("GitHub gave no commit for this workflow: '", sha, "'", call. = FALSE)
+          }
+          install.packages("pak", repos = sprintf(
+            "https://r-lib.github.io/p/pak/stable/%s/%s/%s",
+            .Platform$pkgType, R.version$os, R.version$arch
+          ))
+          pak::pak(
+            c(
+              paste0("raubreywhite/checkit@", sha),
+              "lintr", "cyclocomp", "xml2", "remotes"
+            ),
+            ask = FALSE
+          )
+          # pak ignores the version in "lintr@3.4.0", so remotes sets it.
+          # check_package() stops when a version is not exact.
+          want <- c(
+            lintr = Sys.getenv("LINTR_VERSION"),
+            cyclocomp = Sys.getenv("CYCLOCOMP_VERSION")
+          )
+          for (p in names(want)) {
+            if (as.character(utils::packageVersion(p)) != want[[p]]) {
+              remotes::install_version(p, want[[p]], dependencies = FALSE, upgrade = "never")
+            }
+          }
+
+      - name: Check the package
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          MAX_LOC: ${{ inputs.max-loc }}
+          LOC_ALLOWLIST: ${{ inputs.loc-allowlist }}
+          WORD_LIMITS: ${{ inputs.word-limits }}
+          MAX_CYCLOCOMP: ${{ inputs.max-cyclocomp }}
+          LINT_ALLOWLIST: ${{ inputs.lint-allowlist }}
+          LINTR_VERSION: ${{ inputs.lintr-version }}
+          CYCLOCOMP_VERSION: ${{ inputs.cyclocomp-version }}
+        shell: Rscript {0}
+        run: |
+          checkit::check_package(
+            max_loc = Sys.getenv("MAX_LOC"),
+            loc_allowlist = Sys.getenv("LOC_ALLOWLIST"),
+            word_limits = Sys.getenv("WORD_LIMITS"),
+            max_cyclocomp = Sys.getenv("MAX_CYCLOCOMP"),
+            lint_allowlist = Sys.getenv("LINT_ALLOWLIST"),
+            lintr_version = Sys.getenv("LINTR_VERSION"),
+            cyclocomp_version = Sys.getenv("CYCLOCOMP_VERSION"),
+            base = Sys.getenv("BASE")
+          )
+
+  R-CMD-check:
+    needs: static-checks
+    if: needs.static-checks.outputs.certified != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+      # Without this, testthat's skip_on_cran() skips in CI as if the run were
+      # on CRAN, and every opt-in test a package gates behind it never runs.
+      # batchit's seam tests are the measured case.
+      NOT_CRAN: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the system packages
+        if: inputs.system-packages != ''
+        env:
+          SYSTEM_PACKAGES: ${{ inputs.system-packages }}
+        run: |
+          sudo apt-get update
+          # xargs makes each package a word of its own.
+          xargs sudo apt-get install -y --no-install-recommends -- <<< "$SYSTEM_PACKAGES"
+
+      # The mirror step resolves the repository for the two setup-r steps
+      # below. It passes cran through unchanged. It builds a P3M URL from
+      # cran-snapshot and the codename of this runner, so a runner upgrade
+      # cannot leave a caller on the packages of an older Ubuntu release.
+      - id: mirror
+        shell: bash
+        env:
+          CRAN: ${{ inputs.cran }}
+          CRAN_SNAPSHOT: ${{ inputs.cran-snapshot }}
+        run: |
+          set -euo pipefail
+          if [ -n "$CRAN" ] && [ -n "$CRAN_SNAPSHOT" ]; then
+            echo "::error::Set cran or cran-snapshot. Do not set both."
+            exit 1
+          fi
+          url="$CRAN"
+          if [ -n "$CRAN_SNAPSHOT" ]; then
+            if [[ ! "$CRAN_SNAPSHOT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+              echo "::error::cran-snapshot MUST be a YYYY-MM-DD date, not '$CRAN_SNAPSHOT'."
+              exit 1
+            fi
+            # set -u stops the script here if os-release has no VERSION_CODENAME.
+            codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+            url="https://packagemanager.posit.co/cran/__linux__/$codename/$CRAN_SNAPSHOT"
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # Two mutually exclusive steps, because a with: key cannot be omitted by
+      # an expression. An empty mirror URL leaves setup-r alone.
+      - uses: r-lib/actions/setup-r@v2
+        if: steps.mirror.outputs.url == ''
+        with:
+          r-version: release
+          use-public-rspm: ${{ inputs.use-public-rspm }}
+
+      - uses: r-lib/actions/setup-r@v2
+        if: steps.mirror.outputs.url != ''
+        with:
+          r-version: release
+          use-public-rspm: false
+          cran: ${{ steps.mirror.outputs.url }}
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: ${{ inputs.extra-packages }}
+          needs: check
+
+      # error-on defaults to "warning", which is how two packages shipped their
+      # .github directory for as long as it existed: the note was reported on
+      # every run and nothing ever failed, so nobody read it.
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          upload-snapshots: true
+          args: 'c("--no-manual", "--as-cran")'
+          error-on: '"note"'
+
+  pkgdown:
+    needs: [static-checks, R-CMD-check]
+    # A certified push skips R-CMD-check. Without this condition, GitHub would
+    # skip this job too.
+    if: >-
+      !cancelled() && needs.static-checks.result == 'success' &&
+      (needs.static-checks.outputs.certified == 'true' ||
+      needs.R-CMD-check.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The mirror step resolves the repository for the two setup-r steps
+      # below. It passes cran through unchanged. It builds a P3M URL from
+      # cran-snapshot and the codename of this runner, so a runner upgrade
+      # cannot leave a caller on the packages of an older Ubuntu release.
+      - id: mirror
+        shell: bash
+        env:
+          CRAN: ${{ inputs.cran }}
+          CRAN_SNAPSHOT: ${{ inputs.cran-snapshot }}
+        run: |
+          set -euo pipefail
+          if [ -n "$CRAN" ] && [ -n "$CRAN_SNAPSHOT" ]; then
+            echo "::error::Set cran or cran-snapshot. Do not set both."
+            exit 1
+          fi
+          url="$CRAN"
+          if [ -n "$CRAN_SNAPSHOT" ]; then
+            if [[ ! "$CRAN_SNAPSHOT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+              echo "::error::cran-snapshot MUST be a YYYY-MM-DD date, not '$CRAN_SNAPSHOT'."
+              exit 1
+            fi
+            # set -u stops the script here if os-release has no VERSION_CODENAME.
+            codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+            url="https://packagemanager.posit.co/cran/__linux__/$codename/$CRAN_SNAPSHOT"
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - uses: r-lib/actions/setup-r@v2
+        if: steps.mirror.outputs.url == ''
+        with:
+          r-version: release
+          use-public-rspm: ${{ inputs.use-public-rspm }}
+
+      - uses: r-lib/actions/setup-r@v2
+        if: steps.mirror.outputs.url != ''
+        with:
+          r-version: release
+          use-public-rspm: false
+          cran: ${{ steps.mirror.outputs.url }}
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgdown, any::devtools
+          needs: website
+
+      - name: Install package
+        run: devtools::install()
+        shell: Rscript {0}
+
+      - name: Build site
+        run: pkgdown::build_site_github_pages()
+        shell: Rscript {0}
+
+      # pkgdown:::package_mds() globs every root *.md and excludes only a fixed
+      # list (README, LICENSE, NEWS, cran-comments, the issue templates). There
+      # is no setting for it, so CLAUDE.md renders to docs/CLAUDE.html and
+      # AGENTS.md renders to docs/AGENTS.html.
+      #
+      # pkgdown then writes that page text into two more files.
+      # build_llm_docs() converts every *.html under docs/ to a *.md beside it,
+      # which is where docs/CLAUDE.md and docs/AGENTS.md come from.
+      # build_search() writes the text of every page into docs/search.json.
+      # The deploy step ships the whole docs/ directory, so each page, its .md
+      # sibling and its search.json entries must all go.
+      #
+      # Under `set -e`, a pipeline that starts with `!` never aborts the script.
+      # So a `! grep` assertion is inert unless it is the step's last command.
+      # Every assertion below uses `if ...; then exit 1; fi` instead, which is
+      # live wherever it sits.
+      - name: Keep agent instructions off the published site
+        run: |
+          set -euo pipefail
+
+          # Fail if pkgdown stopped generating the page, so this step cannot
+          # pass silently once it is no longer doing anything.
+          if [ ! -f docs/CLAUDE.html ]; then
+            echo "docs/CLAUDE.html is absent. pkgdown stopped generating it, so this"
+            echo "step is no longer doing what it was added for. Check whether the"
+            echo "five other file names below are still the right ones."
+            exit 1
+          fi
+          # Only one caller publishes a PROJECT.md, so PROJECT stays optional.
+          # AGENTS stays optional too: a caller without AGENTS.md has no
+          # docs/AGENTS.html, and `rm -f` passes on a missing file.
+          rm -f docs/CLAUDE.html docs/CLAUDE.md docs/PROJECT.html docs/PROJECT.md \
+            docs/AGENTS.html docs/AGENTS.md
+
+          # pkgdown 2.2.1 writes docs/sitemap.xml even without url:, because
+          # build_sitemap() tests is.null() after paste0(), which drops NULL.
+          # A pkgdown that fixes this writes no sitemap for such a site.
+          if [ -f docs/sitemap.xml ]; then
+            sed -i \
+              -e '\|<url><loc>[^<]*/CLAUDE\.[^<]*</loc></url>|d' \
+              -e '\|<url><loc>[^<]*/PROJECT\.[^<]*</loc></url>|d' \
+              -e '\|<url><loc>[^<]*/AGENTS\.[^<]*</loc></url>|d' \
+              docs/sitemap.xml
+          fi
+
+          # Match on the `path` field, never on the text. A page that survives
+          # may name CLAUDE.md or AGENTS.md for a good reason, and the cs9
+          # changelog names CLAUDE.md.
+          # A site with search turned off has no docs/search.json, which is not
+          # an error. Any parse failure exits non-zero, and this is a plain
+          # assignment, so `set -e` fails the step. A malformed file cannot
+          # pass quietly.
+          agent_indexed=$(python3 - <<'PY'
+          import json
+          import os
+          import re
+          import sys
+
+          P = "docs/search.json"
+          AGENT = re.compile(r"^(CLAUDE|PROJECT|AGENTS)\.")
+
+
+          def load():
+              with open(P) as fh:
+                  d = json.load(fh)
+              if not isinstance(d, list):
+                  sys.exit(P + " is not a JSON array. pkgdown changed its format.")
+              return d
+
+
+          def is_agent(entry):
+              if not isinstance(entry, dict):
+                  sys.exit(P + " holds a non-object entry. pkgdown changed its format.")
+              url = str(entry.get("path") or "").split("?")[0].split("#")[0]
+              return bool(AGENT.match(url.rsplit("/", 1)[-1]))
+
+
+          if os.path.exists(P):
+              kept = [e for e in load() if not is_agent(e)]
+              with open(P, "w") as fh:
+                  json.dump(kept, fh)
+              # Re-read from disk, so the check reports on the file that ships.
+              for entry in load():
+                  if is_agent(entry):
+                      print(entry.get("path"))
+          PY
+          )
+
+          # grep exits 2 on a missing file, which `if` reads as no match. The
+          # -f test makes the absent sitemap an explicit pass.
+          if [ -f docs/sitemap.xml ] && grep -qE 'CLAUDE\.|PROJECT\.|AGENTS\.' docs/sitemap.xml; then
+            echo "docs/sitemap.xml still lists an agent instructions page:"
+            grep -nE 'CLAUDE\.|PROJECT\.|AGENTS\.' docs/sitemap.xml
+            exit 1
+          fi
+
+          if [ -n "$agent_indexed" ]; then
+            echo "docs/search.json still indexes an agent instructions page:"
+            echo "$agent_indexed"
+            exit 1
+          fi
+
+          # This assertion catches any further extension that pkgdown emits.
+          left=$(find docs \( -name 'CLAUDE.*' -o -name 'PROJECT.*' -o -name 'AGENTS.*' \) -print)
+          if [ -n "$left" ]; then
+            echo "These agent instruction files survive under docs/:"
+            echo "$left"
+            exit 1
+          fi
+
+      - name: Deploy to GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs

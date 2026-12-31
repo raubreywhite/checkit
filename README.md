@@ -17,3 +17,7 @@ Run this in the folder of the package. It prints every finding, and it exits wit
 ```
 Rscript -e 'checkit::check_package()'
 ```
+
+`certify()` also runs `R CMD check`, and writes a git note that lets GitHub skip `R CMD check`. The help page `?certify` tells how to use it, and how to install the hook that checks each push.
+
+The shared workflow `.github/workflows/r-package.yml` runs the same checks on GitHub and builds the website. A package calls it through pptemplate or rwtemplate.

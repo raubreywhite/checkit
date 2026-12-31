@@ -7,7 +7,7 @@ test_that("a package without a fault has no finding and does not quit R", {
   out <- capture.output(found <- check_package(fake_package()))
   expect_identical(nrow(found), 0L)
   expect_identical(names(found), c("check", "finding"))
-  expect_identical(sum(out == "PASS"), 6L)
+  expect_identical(sum(out == "PASS"), 7L)
   expect_identical(quits, numeric(0))
 })
 

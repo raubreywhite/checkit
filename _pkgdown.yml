@@ -30,6 +30,7 @@ reference:
   - title: "Check an R package"
     contents:
       - check_package
+      - certify
       - loc_per_file
       - words_per_file
   - title: "Run the rules"

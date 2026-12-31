@@ -1,0 +1,78 @@
+#!/bin/bash
+# Runs checkit::check_package() on each commit that goes out, when the
+# repository calls the shared workflow of checkit. A finding stops the push.
+# The help page ?checkit::certify tells how to install it.
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cat > "$work/refs"
+repo=$(git rev-parse --absolute-git-dir)
+
+# A shared hook folder (core.hooksPath) hides the hook of the repository itself.
+own=$(git rev-parse --path-format=absolute --git-common-dir)/hooks/pre-push
+if [ -x "$own" ] && ! [ "$own" -ef "$0" ]; then
+  "$own" "$@" < "$work/refs" || exit
+fi
+
+# git sets these for a hook, and check_package() runs git in other folders.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+
+# R reads .Rprofile in its folder, so it does not start in the repository. This
+# script stays there, because the path of the remote can be relative.
+run_r() { (cd "$work" && Rscript -e "$@" < /dev/null); }
+
+ready() {
+  if ! run_r 'invisible(checkit:::check_commit)' > /dev/null 2>&1; then
+    echo "checkit is not installed. GitHub checks this push."
+  elif ! GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/raubreywhite/checkit HEAD > /dev/null 2>&1; then
+    echo "There is no connection to GitHub, so checkit did not run. GitHub checks this push."
+  else
+    return 0
+  fi
+  return 1
+}
+
+# R/shared_workflow.R has this list too.
+shared='^[^#]*uses:[^#]*(raubreywhite/(checkit|rwtemplate)|papadopoulos-lab/pptemplate)/\.github/workflows/r-package\.yml'
+is_ready=
+certified=
+
+# git gives one line for each branch or tag. The commit of a deleted one is all
+# zeros, so rev-parse finds nothing.
+while read -r _ sha ref base; do
+  commit=$(git --git-dir="$repo" rev-parse --quiet --verify "$sha^{commit}" 2> /dev/null) || continue
+  git --git-dir="$repo" grep -qE "$shared" "$commit" -- .github/workflows || continue
+  if git --git-dir="$repo" notes --ref=checkit show "$commit" > /dev/null 2>&1; then
+    certified=1
+  fi
+  if [ -z "$is_ready" ]; then
+    if ready; then is_ready=yes; else is_ready=no; fi
+  fi
+  [ "$is_ready" = yes ] || continue
+  echo "checkit: ${commit:0:7}"
+  # Compare the version with the commit that the branch has on the remote, or for
+  # a new branch with the default branch. A tag gives no new version.
+  main=
+  if [[ $ref == refs/tags/* ]]; then
+    base=$commit
+  elif [[ $base =~ ^0+$ ]]; then
+    git --git-dir="$repo" fetch --quiet "$2" HEAD 2> /dev/null &&
+      main=$(git --git-dir="$repo" rev-parse FETCH_HEAD)
+  elif ! git --git-dir="$repo" cat-file -e "$base" 2> /dev/null; then
+    git --git-dir="$repo" fetch --quiet "$2" "$base" 2> /dev/null
+  fi
+  if ! run_r 'a <- commandArgs(TRUE); checkit:::check_commit(a[1], a[2], a[3], a[4])' "$repo" "$commit" "$base" "$main"; then
+    echo "The push stopped, because ${commit:0:7} has findings. Repair them and commit."
+    exit 1
+  fi
+done < "$work/refs" >&2
+
+# The note must be on GitHub before the commit is. Another computer can have
+# pushed notes, so join them first.
+if [ -n "$certified" ]; then
+  git --git-dir="$repo" fetch --quiet "$2" +refs/notes/checkit:refs/notes/checkit-remote 2> /dev/null &&
+    git --git-dir="$repo" notes --ref=checkit merge --quiet --strategy=ours refs/notes/checkit-remote
+  git --git-dir="$repo" push --quiet --no-verify "$2" refs/notes/checkit ||
+    echo "The note did not go out, so GitHub runs every check."
+fi >&2
+exit 0

@@ -18,6 +18,8 @@
 #'   `<function>: <what to use instead>`.
 #' @param lintr_version,cyclocomp_version The exact versions of lintr and
 #'   cyclocomp. Another version can give other lints, so it is a finding.
+#' @param base The commit to compare the version with. The default is the default
+#'   branch of the remote `origin`.
 #' @return A data.frame with one row per finding, invisibly. The column `check`
 #'   is the name of the check, and the column `finding` is the text.
 #'
@@ -35,6 +37,14 @@
 #'
 #' - **Code files**: the package has a code file. A code file is a file in `R/`,
 #'   `R/unix/` or `R/windows/` with the extension `.R`, `.r`, `.S`, `.s` or `.q`.
+#' - **Version**: when a file of the built package differs from `base`, the
+#'   version is higher than that of `base`. The version is a date, `YYYY.M.D` or
+#'   `YY.M.D`, in the form that `base` has. The first heading of `NEWS.md` names
+#'   it. When you give `base`, the date is at most today in Norway, or one day
+#'   after the version of `base` when that is later. This limit is not for a
+#'   merge, because the other branch can be further ahead. A change to files in `.Rbuildignore` needs no new
+#'   version. A `base` that git cannot read is a finding.
+#'   Without `base` and without a remote, the check does nothing.
 #' - **Code lines**: no code file holds more than `max_loc` code lines.
 #' - **Words**: no article holds more than 2500 words or a table cell of more
 #'   than 30 words, as [words_per_file()] counts them. An article is an `.Rmd`
@@ -85,7 +95,8 @@ check_package <- function(
   lint_allowlist = character(),
   undesirable_functions = character(),
   lintr_version = "3.4.0",
-  cyclocomp_version = "1.1.2"
+  cyclocomp_version = "1.1.2",
+  base = NULL
 ) {
   # Each check reads and reports paths that start at the package folder.
   withr::local_dir(path)
@@ -95,6 +106,9 @@ check_package <- function(
       files <<- package_code_files()
       cat("Selected ", length(files), " code files.\n", sep = "")
       return(character())
+    },
+    "Version" = function() {
+      return(check_version(base))
     },
     "Code lines" = function() {
       stop_without_files(files)

@@ -1,3 +1,10 @@
+# checkit 2027.1.1
+
+- `certify()` is new. It runs `check_package()` and `R CMD check` on the last commit, and writes a git note when all pass. GitHub then skips `R CMD check` for that commit. `?certify` tells how to use it.
+- `inst/hooks/pre-push` is new. This git hook runs `check_package()` on each commit that goes out, and a finding stops the push.
+- `check_package()` checks the version. When the built package changed, the version must go up and stand in the first heading of `NEWS.md`. It must be a date, and in a push not further ahead than needed. The new argument `base` is the commit to compare with.
+- The shared GitHub workflow `r-package.yml` is now here. pptemplate and rwtemplate call it.
+
 # checkit 2026.12.31
 
 - `check_package()` is new. It runs the static checks of an R package: code lines, words in articles, code style, documented functions and the pkgdown configuration. It reports every finding of every check, and `Rscript -e 'checkit::check_package()'` exits with status 1 when there is one.
