@@ -59,7 +59,7 @@ writeLines(c(
 ), f)
 
 checkit::loc_per_file(f) # 2
-#> /tmp/Rtmpq8rkPx/checkit_loc_example.R 
+#> /tmp/Rtmp8mSb8z/checkit_loc_example.R 
 #>                                     2 
 
 unlink(f)

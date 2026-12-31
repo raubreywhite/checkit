@@ -16,7 +16,8 @@ check_package(
   lint_allowlist = character(),
   undesirable_functions = character(),
   lintr_version = "3.4.0",
-  cyclocomp_version = "1.1.2"
+  cyclocomp_version = "1.1.2",
+  base = NULL
 )
 ```
 
@@ -60,6 +61,11 @@ check_package(
   The exact versions of lintr and cyclocomp. Another version can give
   other lints, so it is a finding.
 
+- base:
+
+  The commit to compare the version with. The default is the default
+  branch of the remote `origin`.
+
 ## Value
 
 A data.frame with one row per finding, invisibly. The column `check` is
@@ -80,6 +86,16 @@ still run. These are the checks:
 - **Code files**: the package has a code file. A code file is a file in
   `R/`, `R/unix/` or `R/windows/` with the extension `.R`, `.r`, `.S`,
   `.s` or `.q`.
+
+- **Version**: when a file of the built package differs from `base`, the
+  version is higher than that of `base`. The version is a date,
+  `YYYY.M.D` or `YY.M.D`, in the form that `base` has. The first heading
+  of `NEWS.md` names it. When you give `base`, the date is at most today
+  in Norway, or one day after the version of `base` when that is later.
+  This limit is not for a merge, because the other branch can be further
+  ahead. A change to files in `.Rbuildignore` needs no new version. A
+  `base` that git cannot read is a finding. Without `base` and without a
+  remote, the check does nothing.
 
 - **Code lines**: no code file holds more than `max_loc` code lines.
 
@@ -126,6 +142,9 @@ when it names no code file, and when it accepts no lint. An entry of
 
 [`check_folder()`](https://www.rwhite.no/checkit/reference/check_folder.md),
 which checks a project folder.
+
+Other package checks:
+[`certify()`](https://www.rwhite.no/checkit/reference/certify.md)
 
 ## Examples
 

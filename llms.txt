@@ -28,12 +28,24 @@ tells what it checks and how to allow an exception.
 
     Rscript -e 'checkit::check_package()'
 
+[`certify()`](https://www.rwhite.no/checkit/reference/certify.md) also
+runs `R CMD check`, and writes a git note that lets GitHub skip
+`R CMD check`. The help page
+[`?certify`](https://www.rwhite.no/checkit/reference/certify.md) tells
+how to use it, and how to install the hook that checks each push.
+
+The shared workflow `.github/workflows/r-package.yml` runs the same
+checks on GitHub and builds the website. A package calls it through
+pptemplate or rwtemplate.
+
 # Package index
 
 ## Check an R package
 
 - [`check_package()`](https://www.rwhite.no/checkit/reference/check_package.md)
   : Check the source of an R package
+- [`certify()`](https://www.rwhite.no/checkit/reference/certify.md) :
+  Check a package on this computer, so that GitHub can skip R CMD check
 - [`loc_per_file()`](https://www.rwhite.no/checkit/reference/loc_per_file.md)
   : Count the code lines in R files
 - [`words_per_file()`](https://www.rwhite.no/checkit/reference/words_per_file.md)

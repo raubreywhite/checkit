@@ -107,7 +107,7 @@ writeLines(c(
 ), f)
 
 checkit::words_per_file(f) # 6
-#> /tmp/Rtmpq8rkPx/checkit_words_example.Rmd 
+#> /tmp/Rtmp8mSb8z/checkit_words_example.Rmd 
 #>                                         6 
 #> attr(,"long_cells")
 #> [1] file  words text 
@@ -116,7 +116,7 @@ checkit::words_per_file(f) # 6
 # The table cells with more than four words
 attr(checkit::words_per_file(f, max_cell_words = 4), "long_cells")
 #>                                        file words                   text
-#> 1 /tmp/Rtmpq8rkPx/checkit_words_example.Rmd     5 a cell with five words
+#> 1 /tmp/Rtmp8mSb8z/checkit_words_example.Rmd     5 a cell with five words
 
 unlink(f)
 ```

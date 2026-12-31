@@ -1,5 +1,25 @@
 # Changelog
 
+## checkit 2027.1.1
+
+- [`certify()`](https://www.rwhite.no/checkit/reference/certify.md) is
+  new. It runs
+  [`check_package()`](https://www.rwhite.no/checkit/reference/check_package.md)
+  and `R CMD check` on the last commit, and writes a git note when all
+  pass. GitHub then skips `R CMD check` for that commit.
+  [`?certify`](https://www.rwhite.no/checkit/reference/certify.md) tells
+  how to use it.
+- `inst/hooks/pre-push` is new. This git hook runs
+  [`check_package()`](https://www.rwhite.no/checkit/reference/check_package.md)
+  on each commit that goes out, and a finding stops the push.
+- [`check_package()`](https://www.rwhite.no/checkit/reference/check_package.md)
+  checks the version. When the built package changed, the version must
+  go up and stand in the first heading of `NEWS.md`. It must be a date,
+  and in a push not further ahead than needed. The new argument `base`
+  is the commit to compare with.
+- The shared GitHub workflow `r-package.yml` is now here. pptemplate and
+  rwtemplate call it.
+
 ## checkit 2026.12.31
 
 - [`check_package()`](https://www.rwhite.no/checkit/reference/check_package.md)

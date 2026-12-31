@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">checkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.31</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2027.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,6 +43,16 @@
       <small>Source: <a href="https://github.com/raubreywhite/checkit/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2027.1.1" id="checkit-202711">checkit 2027.1.1<a class="anchor" aria-label="anchor" href="#checkit-202711"></a></h2>
+<ul><li>
+<code><a href="../reference/certify.html">certify()</a></code> is new. It runs <code><a href="../reference/check_package.html">check_package()</a></code> and <code>R CMD check</code> on the last commit, and writes a git note when all pass. GitHub then skips <code>R CMD check</code> for that commit. <code><a href="../reference/certify.html">?certify</a></code> tells how to use it.</li>
+<li>
+<code>inst/hooks/pre-push</code> is new. This git hook runs <code><a href="../reference/check_package.html">check_package()</a></code> on each commit that goes out, and a finding stops the push.</li>
+<li>
+<code><a href="../reference/check_package.html">check_package()</a></code> checks the version. When the built package changed, the version must go up and stand in the first heading of <code>NEWS.md</code>. It must be a date, and in a push not further ahead than needed. The new argument <code>base</code> is the commit to compare with.</li>
+<li>The shared GitHub workflow <code>r-package.yml</code> is now here. pptemplate and rwtemplate call it.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2026.12.31" id="checkit-20261231">checkit 2026.12.31<a class="anchor" aria-label="anchor" href="#checkit-20261231"></a></h2>
 <ul><li>

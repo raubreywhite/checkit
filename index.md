@@ -27,3 +27,13 @@ exits with status 1 when there is one. The help page
 tells what it checks and how to allow an exception.
 
     Rscript -e 'checkit::check_package()'
+
+[`certify()`](https://www.rwhite.no/checkit/reference/certify.md) also
+runs `R CMD check`, and writes a git note that lets GitHub skip
+`R CMD check`. The help page
+[`?certify`](https://www.rwhite.no/checkit/reference/certify.md) tells
+how to use it, and how to install the hook that checks each push.
+
+The shared workflow `.github/workflows/r-package.yml` runs the same
+checks on GitHub and builds the website. A package calls it through
+pptemplate or rwtemplate.

@@ -4,6 +4,8 @@
 
 - [`check_package()`](https://www.rwhite.no/checkit/reference/check_package.md)
   : Check the source of an R package
+- [`certify()`](https://www.rwhite.no/checkit/reference/certify.md) :
+  Check a package on this computer, so that GitHub can skip R CMD check
 - [`loc_per_file()`](https://www.rwhite.no/checkit/reference/loc_per_file.md)
   : Count the code lines in R files
 - [`words_per_file()`](https://www.rwhite.no/checkit/reference/words_per_file.md)
