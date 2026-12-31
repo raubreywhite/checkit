@@ -11,12 +11,12 @@ Source:
 [`DESCRIPTION`](https://github.com/raubreywhite/checkit/blob/main/DESCRIPTION)
 
 White RA (2026). *checkit: Rule Runner and General Rules for Projects*.
-R package version 2027.1.1, <https://www.rwhite.no/checkit/>.
+R package version 2027.1.2, <https://www.rwhite.no/checkit/>.
 
     @Manual{,
       title = {checkit: Rule Runner and General Rules for Projects},
       author = {Richard Aubrey White},
       year = {2026},
-      note = {R package version 2027.1.1},
+      note = {R package version 2027.1.2},
       url = {https://www.rwhite.no/checkit/},
     }

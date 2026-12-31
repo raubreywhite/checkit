@@ -9,7 +9,7 @@ package. When all pass, it writes a git note on that commit."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">checkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2027.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2027.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,6 +109,12 @@ or checkit it tells you so, and the push continues.</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>Rscript <span class="sc">-</span>e <span class="st">'pak::pak("raubreywhite/checkit")'</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>Rscript <span class="sc">-</span>e <span class="st">'checkit::certify()'</span></span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>git push</span></code></pre><p></p></div>
+<p>With <code>git config --global checkit.certify true</code>, the hook calls <code>certify()</code>
+itself for the commit that is checked out. A failed check stops the push. When
+the computer cannot certify, for example without a system package, the push
+continues and GitHub runs every check. GitHub closes a push over SSH when
+nothing comes for 6 minutes, so add <code>ServerAliveInterval 30</code> for the host
+github.com to <code>~/.ssh/config</code>.</p>
 <p>The hook pushes the note with the commit. GitHub then skips <code>R-CMD-check</code>. It
 always runs <code>static-checks</code>, with the version check, and it builds the
 website. It skips <code>R-CMD-check</code> only when all of these are true:</p><ul><li><p>The note is on the commit that you push, and names that commit. An amended

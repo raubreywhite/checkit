@@ -72,6 +72,13 @@ Without the internet or checkit it tells you so, and the push continues.
     Rscript -e 'checkit::certify()'
     git push
 
+With `git config --global checkit.certify true`, the hook calls
+`certify()` itself for the commit that is checked out. A failed check
+stops the push. When the computer cannot certify, for example without a
+system package, the push continues and GitHub runs every check. GitHub
+closes a push over SSH when nothing comes for 6 minutes, so add
+`ServerAliveInterval 30` for the host github.com to `~/.ssh/config`.
+
 The hook pushes the note with the commit. GitHub then skips
 `R-CMD-check`. It always runs `static-checks`, with the version check,
 and it builds the website. It skips `R-CMD-check` only when all of these

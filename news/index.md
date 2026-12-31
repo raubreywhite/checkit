@@ -1,5 +1,19 @@
 # Changelog
 
+## checkit 2027.1.2
+
+- With `git config --global checkit.certify true`, the hook `pre-push`
+  calls
+  [`certify()`](https://www.rwhite.no/checkit/reference/certify.md) for
+  the commit that is checked out. A failed check stops the push. A
+  computer that cannot certify pushes as before, and GitHub runs every
+  check.
+- The shared workflow and
+  [`certify()`](https://www.rwhite.no/checkit/reference/certify.md) run
+  the tests on more cores, 4 on GitHub and up to 8 on your computer.
+  This has an effect only in a package with
+  `Config/testthat/parallel: true`.
+
 ## checkit 2027.1.1
 
 - [`certify()`](https://www.rwhite.no/checkit/reference/certify.md) is
